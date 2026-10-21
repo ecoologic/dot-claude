@@ -77,7 +77,7 @@ Sort every criterion in `story-<story-number>.md`'s `## Acceptance Criteria`:
 | --- | --- |
 | none | Plan it in Step 2 |
 | `status: draft` | Resume it in Step 2 |
-| `done`, or starting with `implemented` | Keep it. The critic reviews it in Step 3. Only `/a-edit plan` revises it |
+| `approved`, or starting with `implemented` | Keep it. The critic reviews it in Step 3. Only `/a-edit plan` revises it |
 
 No criterion to plan or resume → report each plan's `status`, name `/a-edit plan <story-number> <criterion-number> <guidance>` for a revision, and stop.
 
@@ -156,7 +156,7 @@ Then:
 1. verification checks with no command found, as risks
 1. anything the design left `TODO` that a criterion needs
 
-Present every plan together for one round of revision. This batch is the default here, not a lifted gate; the rest of conventions `## Bulk approval` still applies. Set `status: done` on each plan the user approves, per conventions `## Document header`. Then name the next commands: `/a-implement <story-number> <criterion-number>` for each ready criterion, one session each. Then stop. NEVER start the implementation, and NEVER offer to.
+Present every plan together for one round of revision. This batch is the default here, not a lifted gate; the rest of conventions `## Bulk approval` still applies. Set `status: approved` on each plan the user approves, per conventions `## Document header`. Then name the next commands: `/a-implement <story-number> <criterion-number>` for each ready criterion, one session each. Then stop. NEVER start the implementation, and NEVER offer to.
 
 ## Critic checks
 
@@ -187,7 +187,7 @@ Each proposal returns: the check number, the affected criteria, the problem, the
 - [ ] every design change went to `/a-edit design`; `story-<story-number>-design.md` did not change
 - [ ] every contract in `## Contracts` is copied verbatim from the design; no name, signature or route was invented
 - [ ] every verification row names its source file; a criterion whose _Then_ shows in a browser has a `browser` row
-- [ ] every new assumption row got its ID from the main session, in sequence; none is left `open` or `cascaded` in a `done` plan
+- [ ] every new assumption row got its ID from the main session, in sequence; none is left `open` or `cascaded` in an `approved` plan
 - [ ] any incongruity against `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` was appended to `story-<story-number>.md`'s `## Findings`, never applied directly
 - [ ] no section of `story-<story-number>.md` other than `## Findings` changed
 - [ ] the user was asked to review, and no offer to proceed to `/a-implement` was made

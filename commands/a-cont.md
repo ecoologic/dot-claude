@@ -15,7 +15,7 @@ Run the next unticked stage of one epic, then stop. `/a-epic` owns the epic and 
 1. Every write to `epic-progress.md` refreshes its own `updated` header, per conventions `## Document header`
 1. Tick a row only when Step 2 or Step 4 sets a Status that ticks it, per the Done rule in the template's `## Columns`, or when seeding the `a-epic` row per its `## Legacy matrix`. NEVER a hash, a SHA, or any other manufactured evidence
 1. NEVER record a command's prose. Record what it actually produced
-1. A doc's `status: done` means the user approved the doc, per conventions `## Document header` — NEVER that its code exists or its criteria pass. Only a ticked `a-implement` or `a-finish` row records delivery. NEVER report a `done` story or design as delivered
+1. A doc's `status: approved` means the user approved the doc, per conventions `## Document header` — NEVER that its code exists or its criteria pass. Only a ticked `a-implement` or `a-finish` row records delivery. NEVER report an `approved` story or design as delivered
 1. A gate stops the WHOLE run. Write `## Blocked`. Tick nothing further. Report. NEVER retry
 1. A command cannot invoke another command. READ the command file, then follow its text
 1. Run exactly ONE stage per invocation, then stop and print the next command to type

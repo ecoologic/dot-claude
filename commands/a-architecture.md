@@ -334,7 +334,7 @@ Edit `## Change Inventory` and `## Story Mapping` now.
 
 Per conventions `## Write as you go`: read `~/.claude/commands/a-templates/epic-architecture.md` again, check `$EPIC_DIR/epic-architecture.md` against its `## Shape`, and Edit in only the sections still missing. NEVER rewrite a section an earlier step already settled.
 
-Present the completed document to the user. On approval, Edit the header's `status` line to `done`.
+Present the completed document to the user. On approval, Edit the header's `status` line to `approved`.
 
 ### 11b. Hand off repo terminology
 
@@ -372,7 +372,7 @@ Invite final feedback or corrections before moving to `/a-story`. Do not use thi
 - [ ] every gated row this run could not settle was put to the user, and is `resolved`
 - [ ] every one of `epic.md`'s `## Candidate Terms` is a `## Terminology` row, conflicts left explicit for user review
 - [ ] no repo's `CONTEXT.md` was written
-- [ ] blocking conflicts, tradeoffs, and weak assumptions were reviewed with the user at the review gate before the header's `status` was set to `done`
+- [ ] blocking conflicts, tradeoffs, and weak assumptions were reviewed with the user at the review gate before the header's `status` was set to `approved`
 
 ## Error Handling
 

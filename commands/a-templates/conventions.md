@@ -67,7 +67,7 @@ git rev-parse --path-format=absolute --git-dir --git-common-dir   # not --show-t
 | Command | Order |
 | --- | --- |
 | Planning stages | 1. The command's own argument 2. Memory 3. Stop and ask |
-| Every other `a-*` command | 1. The command's own argument 2. The current branch, when it matches `<issue-key>/story-<story-number>-ac-<criterion-number>-<ac-slug>` and exactly one `$PLANNING_ROOT/*/epic.md` carries that `issue-key` header 3. Memory 4. Stop and ask |
+| Every other `a-*` command | 1. The command's own argument 2. The current branch, when it matches `<issue-key>-s<story-number>-ac<criterion-number>-<ac-slug>` and exactly one `$PLANNING_ROOT/*/story-<story-number>.md` or `$PLANNING_ROOT/*/epic.md` carries that `issue-key` header 3. Memory 4. Stop and ask |
 
 1. `$ARGUMENTS` never carries an epic slug. The epic resolves per this table
 1. NEVER guess, NEVER create `$EPIC_DIR` from a guess
@@ -106,7 +106,8 @@ metadata:
 
 One acceptance criterion, one branch, one worktree and one PR per touched repo. Main is the base whenever it can be; a stack only bridges an unmerged parent criterion. Criteria with no unmerged parent run in parallel.
 
-1. The criterion branch is `<issue-key>/story-<story-number>-ac-<criterion-number>-<ac-slug>`, where `<issue-key>` is `epic.md`'s `issue-key` header, eg `PROP-123/story-1-ac-2-email-format`. `issue-key` is `none` → every branch in this section drops its `<issue-key>/` prefix, eg `story-1-ac-2-email-format`. Criterion code lands only there
+1. The criterion branch is `<issue-key>-s<story-number>-ac<criterion-number>-<ac-slug>`, eg `PROP-123-s1-ac2-email-format`. Criterion code lands only there
+1. `<issue-key>` is the first `issue-key` header that is not `none` or missing, in this order: `story-<story-number>.md`, then `epic.md`. Neither has one → every branch in this section drops its `<issue-key>-` prefix, eg `s1-ac2-email-format`
 1. The parents are the `AC <criterion-number>` lines of the plan's `### Dependencies`. A parent may carry a higher number than its child. The parent branch is the parent plan's `branch` header
 1. Merged: `gh pr list --head <branch> --state merged --json number` prints a PR. NEVER test ancestry; a squash merge leaves none
 1. Base: no parent, or every parent merged → `origin/<default-branch>`, the default branch per `## Where a command runs`. Exactly one unmerged parent that exists locally → that parent branch. More than one unmerged parent → STOP, and name the parents to merge first
@@ -114,8 +115,8 @@ One acceptance criterion, one branch, one worktree and one PR per touched repo. 
 1. Fork point: `M` when stacked, else `git merge-base HEAD origin/<default-branch>`. Every range a command reviews or diffs starts there
 1. Rebase before push: stacked and the parent branch is merged → `git rebase --onto origin/<default-branch> <fork-point>`. A conflict → `git rebase --abort`, report the files, and stop. NEVER resolve it by guessing
 1. The PR targets the base. A base other than the default branch is a GitHub stack: `/draft-pr --base <parent-branch>`
-1. Ready: a criterion whose plan is `done` and whose parents all have a `status` starting with `implemented`. Every ready criterion can run `/a-implement` in its own session
-1. The context branch `<issue-key>/story-<story-number>-context` carries only `a-finish`'s `CONTEXT.md` commits, per its own step
+1. Ready: a criterion whose plan is `approved` and whose parents all have a `status` starting with `implemented`. Every ready criterion can run `/a-implement` in its own session
+1. The context branch `<issue-key>-s<story-number>-context` carries only `a-finish`'s `CONTEXT.md` commits, per its own step
 
 ### Criterion worktree lookup
 
@@ -125,7 +126,7 @@ Once per touched repo. `<branch>` is the plan's `branch` header. The command nam
 1. Each repo resolves to `<dev-root>/<repo>`, the sibling of `$PLANNING_ROOT`, per `## Folder layout`
 1. Run `git -C <dev-root>/<repo> worktree list --porcelain`. The `branch refs/heads/<branch>` entry's `worktree` line is the worktree. Use it
 1. No entry → the command's own outcome: STOP, record `none`, or create the worktree
-1. Create: the local `<branch>` exists first, on the base the command names. Read `~/.claude/commands/wt.md` and follow its text from `<dev-root>/<repo>`, with `<branch>` as its argument, eg `PROP-123/story-1-ac-2-email-format`. It checks out the local branch. Then run `./scripts/setup-worktree.sh` from the new worktree when it exists
+1. Create: the local `<branch>` exists first, on the base the command names. Read `~/.claude/commands/wt.md` and follow its text from `<dev-root>/<repo>`, with `<branch>` as its argument, eg `PROP-123-s1-ac2-email-format`. It checks out the local branch. Then run `./scripts/setup-worktree.sh` from the new worktree when it exists
 1. Run `git -C <worktree> status --porcelain`. Uncommitted changes → STOP. Report them. NEVER stash, reset or discard them
 
 ## Templates
@@ -142,7 +143,7 @@ Every planning doc starts with YAML frontmatter, above its `#` title:
 ---
 updated: 2026-09-23T14:05+1000
 status: draft
-branch: PROP-123/story-1-ac-1-guest-email
+branch: PROP-123-s1-ac1-guest-email
 pr: foo-bar#123
 ---
 ```
@@ -150,8 +151,8 @@ pr: foo-bar#123
 | Key | On | Content |
 | --- | --- | --- |
 | `updated` | every doc | The time of the last write, from `date +%Y-%m-%dT%H:%M%z`. Every write refreshes it |
-| `status` | the stage's primary doc: `epic.md`, `epic-architecture.md`, `story-N.md`, `story-N-design.md`, `story-N-ac-M.md` | `draft` while being written. `done` only once the user gives final approval. `blocked` with the reason in the doc's `## Findings` or `## Assumptions`. `finished` on `story-N.md` only, set by `a-finish` once the story closes. On `story-N-ac-M.md` only, after `done`: `implemented`, set by `a-implement` once the criterion is committed; then `implemented, simplified` and `implemented, simplified, reviewed`, each appended by `a-check` |
-| `issue-key` | `epic.md` only | The epic's Jira issue key from `epic-requirements.md`, eg `PROP-123`; `none` when it names none. Set by `a-epic` |
+| `status` | the stage's primary doc: `epic.md`, `epic-architecture.md`, `story-N.md`, `story-N-design.md`, `story-N-ac-M.md` | `draft` while being written. `approved` only once the user gives final approval. `blocked` with the reason in the doc's `## Findings` or `## Assumptions`. `finished` on `story-N.md` only, set by `a-finish` once the story closes. On `story-N-ac-M.md` only, after `approved`: `implemented`, set by `a-implement` once the criterion is committed; then `implemented, simplified` and `implemented, simplified, reviewed`, each appended by `a-check` |
+| `issue-key` | `epic.md`, `story-N.md` | The Jira issue key, eg `PROP-123`, else `none`. `epic.md`: from `epic-requirements.md`, set by `a-epic`. `story-N.md`: the story's own key, set by `a-story`. Feeds the criterion branch, per `## Criterion branches` |
 | `branch` | `story-N-ac-M.md` only | The criterion branch, set by `a-plan` on its first write. Per `## Criterion branches` |
 | `pr` | `story-N-ac-M.md` only | `<repo>#<number>` per repo with a PR for the criterion branch, comma-separated, else `none`. Set by `a-implement`, refreshed by `a-finish` |
 
@@ -167,7 +168,7 @@ This is THE write rule for every `a-*` command. No command restates it or carves
 1. The first write creates the doc from its template: the header with `status: draft`, the title, and every H2 heading. The user reviews a growing file, not CLI scrollback
 1. Write a section the moment a step settles it, with Edit on that section alone
 1. NEVER hold a settled section back for a later step, NEVER batch sections into one write, NEVER rewrite the whole doc
-1. The last step checks the doc against its template and uses Edit to add only the missing sections. Then it presents the doc for final approval, and sets `status: done` only on that approval
+1. The last step checks the doc against its template and uses Edit to add only the missing sections. Then it presents the doc for final approval, and sets `status: approved` only on that approval
 
 ## Single source of facts
 

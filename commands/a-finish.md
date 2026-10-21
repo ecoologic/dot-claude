@@ -42,7 +42,7 @@ Close ONE story once every criterion is checked. This command should:
 - NEVER renumber a story, per conventions `## Story numbers`. A story-order finding rewrites `## Story Order` only
 - NEVER remove a `CONTEXT.md` entry, and NEVER rename one without the user's explicit approval, per conventions `## Terminology`
 - NEVER write `epic-progress.md`
-- A revised `done` doc keeps its status and refreshes `updated`, per conventions `## Document header`
+- A revised `approved` doc keeps its status and refreshes `updated`, per conventions `## Document header`
 
 ## Step 1: Resolve required inputs
 
@@ -106,7 +106,7 @@ Use the `## Findings` rows Step 1 read, in `story-<story-number>.md` and in ever
 1. Append the row's mark to its Suggested Change cell, per conventions `## Findings`. Use one Edit, now, in the file that holds the row
 1. A left row stays as it is. It blocks nothing; a later stage reads it, per conventions `## Findings`
 
-Per repo with a confirmed `CONTEXT.md` row, before its first Edit there, enter the context worktree, on the context branch `<issue-key>/story-<story-number>-context`, per conventions `## Criterion branches`:
+Per repo with a confirmed `CONTEXT.md` row, before its first Edit there, enter the context worktree, on the context branch `<issue-key>-s<story-number>-context`, per conventions `## Criterion branches`:
 1. A worktree holds the context branch → use it
 1. No local context branch → run `git -C <dev-root>/<repo> fetch origin <default-branch>`, then `git -C <dev-root>/<repo> branch <context-branch> origin/<default-branch>`
 1. No worktree → create it on the context branch, per conventions `### Criterion worktree lookup`'s create rule

@@ -15,6 +15,7 @@ The document is these H2 sections, in this order.
 ---
 updated: 2026-09-23T14:05+1000
 status: draft
+issue-key: <issue key, or none>
 ---
 
 # Story <story-number>: <title>

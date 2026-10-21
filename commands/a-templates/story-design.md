@@ -141,7 +141,7 @@ repo/
 
 ## Header
 
-Per conventions `## Document header`. `status` moves to `done` only on the user's final "design is ready" approval.
+Per conventions `## Document header`. `status` moves to `approved` only on the user's final "design is ready" approval.
 
 ## Section rules
 

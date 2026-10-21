@@ -64,7 +64,7 @@ Agree ONE story's design with the user, then record it. This command should:
 - Asked to change an existing interface beyond this story's scope → explain the consequence and ask for confirmation first
 - Express the design in the document, not in chat
 - Write `story-<story-number>-design.md` per conventions `## Write as you go`: create it from the template on first write, Edit each section the moment it settles, and check it against the template only in the final step
-- Set `status` to `done` only on the user's final "design is ready" approval, per conventions `## Document header`
+- Set `status` to `approved` only on the user's final "design is ready" approval, per conventions `## Document header`
 
 ## Step 1: Resolve required inputs
 
@@ -254,7 +254,7 @@ Summarize for the user:
 
 Then stop. The next step is to finalize the design, not to plan the work and not to implement it. NEVER offer to proceed to `/a-plan`. The user says when the design is ready.
 
-The user's final "design is ready" approval → Edit the header's `status` line to `done`, per conventions `## Document header`. Any other response leaves `status` unchanged for the next revision.
+The user's final "design is ready" approval → Edit the header's `status` line to `approved`, per conventions `## Document header`. Any other response leaves `status` unchanged for the next revision.
 
 ## Success Criteria
 
@@ -274,7 +274,7 @@ The user's final "design is ready" approval → Edit the header's `status` line 
 - [ ] every speculation in the document is marked `TODO`
 - [ ] no implementation steps, task packets, waves, or model and effort tables appear in the document
 - [ ] the user was asked to review, and no offer to proceed to `/a-plan` was made
-- [ ] `status` was set to `done` only on the user's final "design is ready" approval
+- [ ] `status` was set to `approved` only on the user's final "design is ready" approval
 
 ## Error Handling
 

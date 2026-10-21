@@ -54,7 +54,8 @@ This command should:
 
 1. Read `~/.claude/commands/a-templates/conventions.md`. This is a planning stage: follow `## Where a command runs`, and resolve the selector per `## Selector resolution`'s Planning stages row.
 1. `$ARGUMENTS` = `[<story-number>] [details]`. A leading integer is the story number; the rest is high-priority guidance for this run.
-1. No story number in `$ARGUMENTS` → memory holds one for this epic and its `story-N.md` is neither `status: done` nor `status: finished` → use it. Otherwise compute the default: read `epic.md`'s `## Story Order` in its listed sequence, and take the first entry whose `story-N.md` is missing or neither `status: done` nor `status: finished`. Present that number to the user for confirmation, alongside the other available numbers, per the `ask-user-question` skill.
+1. Resolve the story's issue key: a `[details]` token matching `^[A-Z][A-Z0-9]+-[0-9]+$`, else the `issue-key` already in `story-N.md`'s header, else `none`. NEVER ask for it, NEVER copy `epic.md`'s key. It feeds the criterion branch, per conventions `## Criterion branches`.
+1. No story number in `$ARGUMENTS` → memory holds one for this epic and its `story-N.md` is neither `status: approved` nor `status: finished` → use it. Otherwise compute the default: read `epic.md`'s `## Story Order` in its listed sequence, and take the first entry whose `story-N.md` is missing or neither `status: approved` nor `status: finished`. Present that number to the user for confirmation, alongside the other available numbers, per the `ask-user-question` skill.
 
 Read (stop if any are missing):
 - `$EPIC_DIR/epic.md`
@@ -79,12 +80,12 @@ Has UI: <yes | no>
 UI references: <list or none>
 ```
 
-`story-<story-number>.md` missing → create it now from `a-templates/story.md`'s `## Shape`: the header (`status: draft`), the title, the story statement, `## User Context` filled from `epic.md`, `## References`, and every other H2 heading present but empty, per conventions `## Write as you go`. Go to Step 2.
+`story-<story-number>.md` missing → create it now from `a-templates/story.md`'s `## Shape`: the header (`status: draft`, `issue-key` from Step 1), the title, the story statement, `## User Context` filled from `epic.md`, `## References`, and every other H2 heading present but empty, per conventions `## Write as you go`. Go to Step 2.
 
-`story-<story-number>.md` exists and its `status` is `done` or `finished` → this command does not re-enter it; report that and stop.
+`story-<story-number>.md` exists and its `status` is `approved` or `finished` → this command does not re-enter it; report that and stop.
 
-`story-<story-number>.md` exists and its `status` is neither `done` nor `finished` (`draft`, `blocked`, or no header at all) → bring it current, then resume:
-1. No header → add one now: `status: draft` and `updated` from `date`
+`story-<story-number>.md` exists and its `status` is neither `approved` nor `finished` (`draft`, `blocked`, or no header at all) → bring it current, then resume:
+1. No header → add one now: `status: draft`, `issue-key` from Step 1, and `updated` from `date`. A header without `issue-key` → Edit it in, per conventions `## Document header`
 2. `status: blocked` → Edit it back to `draft`
 3. A heading still carrying the pre-rename findings name → Edit it to `## Findings`, keeping its existing rows
 4. `## Acceptance Criteria` empty → go to Step 2, keeping any `## Findings` and `## Assumptions` rows already there; add to them, never duplicate one
@@ -164,7 +165,7 @@ Summarize:
 
 Ask the user to review the completed story artifact before moving to `/a-design`.
 
-On approval, Edit the header's `status` to `done`, per conventions `## Document header`.
+On approval, Edit the header's `status` to `approved`, per conventions `## Document header`.
 
 ## Success Criteria
 
@@ -183,7 +184,7 @@ On approval, Edit the header's `status` to `done`, per conventions `## Document 
 - [ ] every `open` and `cascaded` assumption routed to this story appears in `## Assumptions` under its original ID, and no row routed elsewhere was inherited
 - [ ] every assumption the codebase could settle is `verified` or `invalidated`, with a file, line, or test cited
 - [ ] every remaining `open` row was put to the user and is `resolved` in their words; none is left `open`. A row this story does not require was `cascaded` in Step 2 instead, per conventions `## Assumptions`
-- [ ] the user reviewed the output before the pipeline advanced, and the header's `status` is `done`
+- [ ] the user reviewed the output before the pipeline advanced, and the header's `status` is `approved`
 
 ## Error Handling
 

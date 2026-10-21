@@ -2,7 +2,7 @@
 description: Revise one workflow artifact from high-priority guidance using its original command contract
 argument-hint: "<artifact-type> [selector] <instructions-or-suggestions>"
 allowed-tools: [Read, Glob, Grep, Write, Edit, Bash(git rev-parse:*), Bash(date:*), Bash(git symbolic-ref:*), Bash(git branch:*), Agent, AskUserQuestion, Skill]
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Artifact Revision
@@ -71,7 +71,7 @@ This command should:
 - Preserve still-correct content; revise only the sections the guidance reaches
 - Treat the freeform argument as the highest-priority guidance. It NEVER overrides the resolved target, the owner contract, canonical terminology, or any hard rule in conventions.md
 - Every write refreshes the doc's `updated` header per conventions `## Document header`
-- A revision keeps `status` as it is: `done` stays `done`
+- A revision keeps `status` as it is: `approved` stays `approved`
 - A legacy doc with no header gets the header added from its template on this write, per conventions `## Document header`
 - Read the target's shape from its template in `~/.claude/commands/a-templates/<type>.md`, per conventions `## Templates`
 

@@ -234,7 +234,7 @@ Tell the user that the main review path is `epic.md` plus `epic-personas.md`, an
 
 Invite final feedback on the generated artifacts before moving to `/a-architecture`. Skill: `ask-user-question`. Do not use this step as the primary scope discussion gate.
 
-On the user's approval, Edit `epic.md`'s header to `status: done`, per conventions `## Write as you go`. `epic-personas.md` and `epic-stretch-goals.md` carry no `status` key, per conventions `## Document header`.
+On the user's approval, Edit `epic.md`'s header to `status: approved`, per conventions `## Write as you go`. `epic-personas.md` and `epic-stretch-goals.md` carry no `status` key, per conventions `## Document header`.
 
 ## Success Criteria
 
@@ -258,7 +258,7 @@ On the user's approval, Edit `epic.md`'s header to `status: done`, per conventio
 - [ ] the user reviewed the proposed story set and the assumption ledger before scope was confirmed
 - [ ] every claim this step acted on without evidence is a row in `epic.md`'s `## Assumptions`, with an `A-EPIC-<n>` ID, a status, and no prose restating it
 - [ ] the confirmed repos are recorded in memory, per conventions `## Memory`
-- [ ] each doc was created from its template at first write and Edited section by section as it settled; the final step checked all three docs against their templates and set `status: done` on `epic.md` only on the user's approval
+- [ ] each doc was created from its template at first write and Edited section by section as it settled; the final step checked all three docs against their templates and set `status: approved` on `epic.md` only on the user's approval
 
 ## Error Handling
 

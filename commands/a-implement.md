@@ -39,7 +39,7 @@ Implement ONE acceptance criterion exactly as its approved plan says, then commi
 
 - NEVER implement a different acceptance criterion than the one requested
 - NEVER broaden scope into unrelated cleanup, opportunistic refactors, or another acceptance criterion
-- NEVER start without an approved plan. The plan's header reads `status: done`, see Step 1
+- NEVER start without an approved plan. The plan's header reads `status: approved`, see Step 1
 - NEVER change the plan's steps, files, contracts or scope here. A plan gap is a gate, see Step 3
 - NEVER propose speculative abstractions or extractions for future use
 - Follow conventions `## Workflow jargon` in every comment, copy line, commit message and committed text
@@ -58,7 +58,7 @@ Implement ONE acceptance criterion exactly as its approved plan says, then commi
 
 1. Read `~/.claude/commands/a-templates/conventions.md`. Follow its selector resolution.
 1. `$ARGUMENTS` = `[<story-number>] [<criterion-number>] [details]`. The first integer is the story number, the second is the criterion number; the rest is high-priority guidance for this run.
-1. No story number in `$ARGUMENTS` → resolve it per conventions `## Selector resolution`. Its ask lists the story numbers that have a `story-N-ac-M.md` on disk with `status: done`.
+1. No story number in `$ARGUMENTS` → resolve it per conventions `## Selector resolution`. Its ask lists the story numbers that have a `story-N-ac-M.md` on disk with `status: approved`.
 1. No criterion number in `$ARGUMENTS` → resolve the lowest ready criterion of that story, per conventions `## Criterion branches`. Report which one that resolved to before continuing.
 
 Read (stop if any are missing):
@@ -67,7 +67,7 @@ Read (stop if any are missing):
 
 Gates, before any code changes:
 1. The plan's header `status` starts with `implemented` → report the plan's `branch` and `pr`, and stop. This criterion is done
-1. The plan's header reads anything but `status: done` → STOP. Send the user to `/a-plan <story-number>`
+1. The plan's header reads anything but `status: approved` → STOP. Send the user to `/a-plan <story-number>`
 1. The plan carries a row in `## Assumptions` still `open` or `cascaded` → STOP. Report the row and send the user to `/a-edit plan <story-number> <criterion-number> <guidance>`
 1. The plan's `branch` header is `-` or missing → STOP. Send the user to `/a-edit plan <story-number> <criterion-number> <details: set the branch header>`
 1. A parent plan has no `status` starting with `implemented` → STOP. Report that parent, and name `/a-implement <story-number> <parent-criterion-number>` as the command that must run first
@@ -153,7 +153,7 @@ Append each finding to the plan's `## Findings` section instead, per conventions
 
 ## Step 9: Mark the plan implemented
 
-Only when every step is ticked, validation passed per Step 5, and every touched worktree has its commit and a clean `git status --porcelain`. Otherwise leave `status: done`, and report the gate in Step 10.
+Only when every step is ticked, validation passed per Step 5, and every touched worktree has its commit and a clean `git status --porcelain`. Otherwise leave `status: approved`, and report the gate in Step 10.
 
 Per conventions `## Document header`, one Edit per key of the plan's header:
 1. `pr` → per touched repo, the open PR for the criterion branch, from `gh pr list --head <branch> --state open --json number` run in its worktree: `<repo>#<number>`, comma-separated. No open PR → `none`
@@ -186,7 +186,7 @@ Then name the next command: `/a-check <story-number> <criterion-number>`, once t
 
 ## Success Criteria
 
-- [ ] the plan's header read `status: done` when this command started, and its `## Assumptions` carried no `open` or `cascaded` row
+- [ ] the plan's header read `status: approved` when this command started, and its `## Assumptions` carried no `open` or `cascaded` row
 - [ ] exactly one acceptance criterion is implemented: the one requested
 - [ ] one worktree per touched repo holds the criterion branch, created on its base per conventions `## Criterion branches`; none was created when one existed
 - [ ] the steps ran in order; only steps marked independent ran in subagents, dispatched in one message
@@ -208,11 +208,11 @@ When stopping due to a missing, unreadable, or malformed input:
 2. Print which step of this command failed (step number and name)
 
 - **`story-<story-number>-ac-<criterion-number>.md` missing** — name `/a-plan <story-number>` as the command that must run first, and stop
-- **The plan is not `status: done`** — print its status, name `/a-plan <story-number>`, and stop
+- **The plan is not `status: approved`** — print its status, name `/a-plan <story-number>`, and stop
 - **An assumption row in the plan is still `open` or `cascaded`** — print the row, and send the user to `/a-edit plan <story-number> <criterion-number> <guidance>`. NEVER settle it here
 - **The plan does not match the worktree** — report exactly what differs, and send the user to `/a-edit plan <story-number> <criterion-number> <guidance>`. NEVER invent a step
 - **A worktree has uncommitted changes** — print `git status --porcelain`, and stop. NEVER stash, reset or discard
 - **The base does not resolve, or `git branch` fails** — report the command and its output, and stop
 - **`/wt` fails or the user declines its confirmation** — report the step `wt.md` stopped at, and stop
-- **An in-scope failure stays red after fixing** — leave `status: done`, report the command and its output, and stop
+- **An in-scope failure stays red after fixing** — leave `status: approved`, report the command and its output, and stop
 - **`gh` is missing or unauthenticated** — set `pr: none`, and report it as a risk
