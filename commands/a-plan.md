@@ -112,7 +112,12 @@ It follows `## Critic checks`, and returns proposals only. It edits nothing.
 
 ## Step 4: Resolve with the user
 
-Put each item to the user, one at a time, per the `ask-user-question` skill: every critic proposal, then every design gap and open question the planners returned. Route each accepted item:
+Triage every critic proposal, then every design gap and open question the planners returned, per the `ask-user-question` skill:
+1. A plan fix that a repo convention, a skill or the design settles, or that one edit reverses → accept it without a question. Log it in the skill's table
+1. A design change, a design gap, a story change, or an open question → important. Explain it per the skill, then ask
+1. The user vetoes a logged row by its number → treat it as rejected
+
+Route each accepted item:
 
 | Kind | Route |
 | --- | --- |

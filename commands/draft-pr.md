@@ -111,14 +111,21 @@ CREATE TABLE exports (id uuid PRIMARY KEY, user_id uuid NOT NULL);
 
 ### 7. Fill the rest of the template
 
-Steps 3 to 6 write ONLY inside the description section. Outside it, fill only what the diff or the branch name answers mechanically. An untouched item beats a guess.
+Steps 3 to 6 write ONLY inside the description section. Outside it, fill only what the diff or the branch name answers mechanically. An untouched prose item beats a guess.
 
 1. Obey the template's instruction comments
 2. NEVER delete a section, comment, legend or footer
 3. `ISSUE_KEY` set and the ticket slot empty → fill it. The slot is the line after a comment that shows a ticket URL, else the empty `-` item under the tickets header. Write the URL in the format the template shows, else the bare `ISSUE_KEY`
 4. NEVER touch other tickets, documentation links, screenshots or testing prose. These belong to the author
-5. Tick `[x]` only what the diff shows, eg `.env.template` changed. Mark `[N/A]` only when the diff proves the condition absent, eg no endpoint change
-6. NEVER tick an action outside this repo (Postman, 1Password, a Terraform PR). Leave it `[ ]`
+5. Mark EVERY checklist item. Relevant: the change needs it, eg a new env var needs `.env.template` and 1Password. Judge relevance from the diff, never from the change type (bug fix, feature)
+
+| Relevant | Done | Mark |
+|---|---|---|
+| No | — | `[N/A]` |
+| Yes | Yes, the diff shows it | `[x]` |
+| Yes | No | `[ ]`, plus the reason when the template legend asks for one |
+
+6. A relevant action outside this repo (Postman, 1Password, a Terraform PR): NEVER tick it. Leave `[ ]` with "author to confirm". The diff cannot show it done
 7. A tests question: `👍 Yes` when the diff changes test files; `🙅 No, they aren't needed` when it touches no executable code. Else leave it unticked
 
 ### 8. Create or update
