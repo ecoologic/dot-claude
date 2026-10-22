@@ -40,7 +40,7 @@ Turn the NEXT chunk of ONE story into an implementation plan a reader can execut
 ## Rules
 
 - Plan ONE chunk of ONE story per run
-- NEVER plan a chunk while an earlier plan of the story is not `implemented, simplified, reviewed`. Why: the new plan reads the earlier chunks' finished code
+- NEVER plan a chunk while an earlier plan of the story has a `status` that does not start with `implemented`. Why: the new plan reads the earlier chunks' committed code
 - NEVER broaden scope into unrelated cleanup, opportunistic refactors, or another story
 - NEVER change the design here. A design gap or a design improvement is a gate, see Step 4
 - NEVER invent a contract, a name, a signature or a route the design does not carry
@@ -78,7 +78,7 @@ Map every criterion in `story-<story-number>.md`'s `## Acceptance Criteria` to i
 | Plans on disk | Action |
 | --- | --- |
 | A plan is `draft` | Resume it in Step 2. Skip Step 1b |
-| A plan is `approved`, or `implemented` without `, reviewed` | Report it, name `/a-implement` or `/a-check` with its lead, and stop |
+| A plan is `approved` | Report it, name `/a-implement <story-number> <lead>`, and stop |
 | Every criterion has a plan | Report each plan's `status`, name `/a-edit plan <story-number> <criterion-number> <guidance>` for a revision, or `/a-finish <story-number>`, and stop |
 | Otherwise | Size and pick the next chunk in Step 1b |
 
@@ -205,7 +205,7 @@ Each proposal returns: the check number, the affected criteria, the problem, the
 
 ## Success Criteria
 
-- [ ] exactly one chunk was planned or resumed, and only when every earlier plan was `implemented, simplified, reviewed`
+- [ ] exactly one chunk was planned or resumed, and only when every earlier plan's `status` started with `implemented`
 - [ ] the chunk follows conventions `## Chunks`: the lead is the lowest criterion with no plan, and the user saw the sizer table before planning
 - [ ] the plan's `criteria` and `branch` headers follow conventions `## Chunks` and `## Criterion branches`, and froze at `approved`
 - [ ] the plan names its parent as an `AC <criterion-number>` line: the last unmerged chunk, or none

@@ -52,7 +52,7 @@ git rev-parse --path-format=absolute --git-dir --git-common-dir   # not --show-t
 
 1. NEVER hard-code the dev root or the user's home directory, in a command or in its checks
 1. Report the folder a command works in before it writes to it
-1. A command writes only inside `$EPIC_DIR`, with three exceptions: the memory file, a repo's `./CONTEXT.md` in `a-finish`'s context worktree, and the code `a-implement` and `a-check` write in the criterion worktrees
+1. A command writes only inside `$EPIC_DIR`, with three exceptions: the memory file, a repo's `./CONTEXT.md` in `a-finish`'s context worktree, and the code `a-implement` writes in the criterion worktrees
 
 ## Where a command runs
 
@@ -100,7 +100,7 @@ metadata:
 1. Every command's resolve step overwrites this file with its own resolved selector, before the command finishes. NEVER append, NEVER add prose, history or decisions: those live in the planning docs
 1. A command NEVER restates this write as a step or a `## Success Criteria` item. It names only a value it adds, eg `Criterion: none`
 1. The memory directory's `MEMORY.md` carries one pointer line to this file. Add it when it is missing; NEVER duplicate it
-1. `a-finish` is the last command that needs a selector. The non-`a-*` commands after `a-check` (`/draft-pr`, `/security-review`) key on the current git branch instead
+1. `a-finish` is the last command that needs a selector. Commands outside the flow, eg `/draft-pr`, key on the current git branch instead
 
 ## Criterion branches
 
@@ -113,7 +113,6 @@ One chunk, per `## Chunks`: one branch, one worktree and one PR per touched repo
 1. Base: no parent, or every parent merged → `origin/<default-branch>`, the default branch per `## Where a command runs`. Exactly one unmerged parent that exists locally → that parent branch. More than one unmerged parent → STOP, and name the parents to merge first
 1. Stacked: after `git fetch origin <default-branch>`, the parent branch exists locally, and `M=$(git merge-base HEAD <parent-branch>)` is not on the default branch: `git merge-base --is-ancestor "$M" origin/<default-branch>` fails. It holds after the parent branch gains commits, and after it squash-merges
 1. Fork point: `M` when stacked, else `git merge-base HEAD origin/<default-branch>`. Every range a command reviews or diffs starts there
-1. Rebase before push: stacked and the parent branch is merged → `git rebase --onto origin/<default-branch> <fork-point>`. A conflict → `git rebase --abort`, report the files, and stop. NEVER resolve it by guessing
 1. The PR targets the base. A base other than the default branch is a GitHub stack: `/draft-pr --base <parent-branch>`
 1. Ready: a plan that is `approved` and whose parents all have a `status` starting with `implemented`. Every ready plan can run `/a-implement` in its own session
 1. The context branch `<issue-key>-s<story-number>-context` carries only `a-finish`'s `CONTEXT.md` commits, per its own step
@@ -152,7 +151,7 @@ pr: foo-bar#123
 | Key | On | Content |
 | --- | --- | --- |
 | `updated` | every doc | The time of the last write, from `date +%Y-%m-%dT%H:%M%z`. Every write refreshes it |
-| `status` | the stage's primary doc: `epic.md`, `epic-architecture.md`, `story-N.md`, `story-N-design.md`, `story-N-ac-M.md` | `draft` while being written. `approved` only once the user gives final approval. `blocked` with the reason in the doc's `## Findings` or `## Assumptions`. `finished` on `story-N.md` only, set by `a-finish` once the story closes. On `story-N-ac-M.md` only, after `approved`: `implemented`, set by `a-implement` once the criterion is committed; then `implemented, simplified` and `implemented, simplified, reviewed`, each appended by `a-check` |
+| `status` | the stage's primary doc: `epic.md`, `epic-architecture.md`, `story-N.md`, `story-N-design.md`, `story-N-ac-M.md` | `draft` while being written. `approved` only once the user gives final approval. `blocked` with the reason in the doc's `## Findings` or `## Assumptions`. `finished` on `story-N.md` only, set by `a-finish` once the story closes. On `story-N-ac-M.md` only, after `approved`: `implemented`, set by `a-implement` once the chunk is committed. An older plan may read `implemented, simplified, reviewed`: it counts as `implemented` |
 | `issue-key` | `epic.md`, `story-N.md` | The Jira issue key, eg `PROP-123`, else `none`. `epic.md`: from `epic-requirements.md`, set by `a-epic`. `story-N.md`: the story's own key, set by `a-story`. Feeds the criterion branch, per `## Criterion branches` |
 | `criteria` | `story-N-ac-M.md` only | The chunk's criterion numbers, ascending, comma-separated. Set by `a-plan` on its first write. Per `## Chunks` |
 | `branch` | `story-N-ac-M.md` only | The criterion branch, set by `a-plan` on its first write. Per `## Criterion branches` |
@@ -195,7 +194,7 @@ A story's _As a_ / _I want_ / _So that_ and a criterion's _Given_ / _When_ / _Th
 
 ## Chunks
 
-A chunk is one or more acceptance criteria of one story, covered by one plan. It is planned, branched, implemented and checked as one unit. `a-plan` sizes and picks each chunk.
+A chunk is one or more acceptance criteria of one story, covered by one plan. It is planned, branched and implemented as one unit. `a-plan` sizes and picks each chunk.
 
 1. Size target: at most 1000 LOC (lines of code). LOC counts lines added and changed, tests included. Generated files, lockfiles and snapshots do not count
 1. A story of at most 1000 LOC is one chunk. Split only a bigger story. Why: every chunk costs one branch, one PR and one review
@@ -279,9 +278,9 @@ A stage checks its upstream doc's ledger before any work. The command names its 
 
 A story's own stages touch one planning doc each. None of them write `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` directly.
 
-1. `a-story`, `a-design` and `a-plan` each append an incongruity or durable finding to `story-N.md`'s `## Findings` section instead of writing the shared doc themselves. `a-implement` and `a-check` append theirs to their own `story-N-ac-M.md`'s `## Findings`, the same way
+1. `a-story`, `a-design` and `a-plan` each append an incongruity or durable finding to `story-N.md`'s `## Findings` section instead of writing the shared doc themselves. `a-implement` appends its own to its `story-N-ac-M.md`'s `## Findings`, the same way
 1. A row carries the target doc, the finding, and the suggested change, within `## Size caps`. Append only. NEVER edit an earlier row; only `a-finish`'s mark below changes one
-1. A confirmed finding overrides the shared doc it targets. Every later `a-story`, `a-design` and `a-plan` run reads `## Findings` beside `epic-architecture.md` and acts on the finding, NEVER on the text it corrects. `a-implement` and `a-check` read their plan only
+1. A confirmed finding overrides the shared doc it targets. Every later `a-story`, `a-design` and `a-plan` run reads `## Findings` beside `epic-architecture.md` and acts on the finding, NEVER on the text it corrects. `a-implement` reads its plan only
 1. Those three stages also read `## Findings` in every other `story-N.md` of the epic, never its `-design` or `-ac` files, and skips each row whose Suggested Change cell carries `Applied to <doc> on <YYYY-MM-DD>` or `Rejected on <YYYY-MM-DD>: <reason>`
 1. Only `a-finish` marks a row, by appending one of those two marks to its Suggested Change cell
 1. `a-finish` is the only command that applies confirmed findings to `epic.md`, `epic-architecture.md`, and each touched repo's `CONTEXT.md`, once per story, after its last criterion lands. It reads `## Findings` in `story-N.md` and in every `story-N-ac-M.md` of the story
@@ -300,10 +299,8 @@ Global and plugin skills, per stage:
 | `posthog-feature-flags` | `a-design`, only when the story needs a rollout flag |
 | `engineering:architecture` | `a-architecture` decision records |
 | `engineering:testing-strategy` | `a-design` happy-path test lines |
-| `simplify` | `a-check`, first |
-| `code-review` | `a-check`, second, as `high --fix` |
-| `run` | `a-implement` and `a-check`, to start the app for the `Browser` verification row |
-| `claude-in-chrome` | `a-implement` and `a-check`, to drive the `Browser` verification row |
+| `run` | `a-implement`, to start the app for the `Browser` verification row |
+| `claude-in-chrome` | `a-implement`, to drive the `Browser` verification row |
 
 Repo and package skills:
 
@@ -318,8 +315,8 @@ Recorded skill paths, from `a-design` onwards:
 
 1. `a-design` runs the lookup above once per touched repo. It records every `SKILL.md` path found in the design's `> Skills:` line, as `<repo>/<path from the repo root>`. Paths only, NEVER skill text. No skill found → `none`
 1. `a-plan` copies the design's `> Skills:` line into each plan's `> Skills:` line
-1. `a-plan`, `a-implement`, `a-check`, and `a-edit` on a design or a plan, read only the paths their input doc's `> Skills:` line lists. NEVER list the skills directories again
-1. `a-implement` and `a-check` resolve each path inside the criterion worktree of its repo
+1. `a-plan`, `a-implement`, and `a-edit` on a design or a plan, read only the paths their input doc's `> Skills:` line lists. NEVER list the skills directories again
+1. `a-implement` resolves each path inside the criterion worktree of its repo
 1. A design or plan with no `> Skills:` line is legacy. Run the lookup above
 
 ## Git
@@ -331,7 +328,7 @@ Recorded skill paths, from `a-design` onwards:
 
 ### Committing in a criterion worktree
 
-`a-implement` and `a-check` commit this way. The command names the paths it stages.
+`a-implement` commits this way. The command names the paths it stages.
 
 1. Stage by exact path. NEVER `git add -A`
 1. After each commit, `git status --porcelain` in that worktree prints nothing. Anything left → commit it, or stop and report it
@@ -340,7 +337,7 @@ Recorded skill paths, from `a-design` onwards:
 
 ## Validation
 
-`a-implement` and `a-check` validate with this ladder. Each command adds only its own failure policy.
+`a-implement` validates with this ladder, and adds its own failure policy.
 
 Run the plan's `## Verification` rows only, in this order:
 

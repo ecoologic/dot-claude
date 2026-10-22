@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 `story-<story-number>-ac-<lead>.md` lives at `$EPIC_DIR/story-<story-number>-ac-<lead>.md`, beside `story-<story-number>-design.md`. `/a-plan` writes it; `/a-edit plan <story-number> <criterion-number>` revises it, with any member number.
 
-One file per chunk, per conventions `## Chunks`, shipped on its own branch and PR, per conventions `## Criterion branches`. `/a-plan` writes one plan per run, and sets `criteria` and `branch` on the first write. `/a-implement` executes it with no access to the story, the design, or the conversation that produced them. `/a-implement` ticks each step, then sets `status: implemented` and `pr` in the header. `/a-check` appends `, simplified` and `, reviewed` to `status`. Both append their findings to this file's `## Findings`.
+One file per chunk, per conventions `## Chunks`, shipped on its own branch and PR, per conventions `## Criterion branches`. `/a-plan` writes one plan per run, and sets `criteria` and `branch` on the first write. `/a-implement` executes it with no access to the story, the design, or the conversation that produced them. `/a-implement` ticks each step, then sets `status: implemented` and `pr` in the header. It appends its findings to this file's `## Findings`.
 
 ## Shape
 
@@ -127,7 +127,7 @@ pr: -
 | Verification | The exact commands, with what counts as a pass and the file each one came from. `a-plan` reads them from the repo: its `CLAUDE.md`, `CONTRIBUTING.md`, `README.md`, then `package.json` scripts, `Makefile`, CI files. A check with no command found is `- None`. The last row is `browser` when a criterion's _Then_ shows in a browser: its command starts the app, and `### Browser` holds the URL and the _Given_ / _When_ / _Then_ as browser steps. Otherwise no `browser` row and no `### Browser` |
 | Out Of Scope | Explicit NEVERs. Every non-member criterion of this story is named, by number and title |
 | Assumptions | Per conventions.md's Assumptions rule. No row may stay `open` or `cascaded` |
-| Findings | Per conventions `## Findings`. `a-implement` and `a-check` append rows. No rows when none were found |
+| Findings | Per conventions `## Findings`. `a-implement` appends rows. No rows when none were found |
 
 ## Rules
 

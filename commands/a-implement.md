@@ -33,7 +33,7 @@ Implement ONE chunk of acceptance criteria exactly as its approved plan says, th
 - settle every assumption it coins, and cite by ID the rows it inherits
 - record any incongruity against `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` as a finding
 - mark the plan `implemented`, with its PR number
-- print the `/compact` instructions for the next stage
+- name the next `a-` command
 
 ## Rules
 
@@ -176,14 +176,12 @@ Summarize:
 8. blockers or risks
 9. whether another chunk is unblocked
 
-Then print the `/compact` instructions, as one fenced block the user pastes after `/compact`:
+Then name the next command, the first match:
+1. A ready plan, per conventions `## Criterion branches` → `/a-implement <story-number> <lead>` for each, one session each
+1. A criterion of the story has no plan, per conventions `### Plan lookup` → `/clear`, then `/a-plan <story-number>` from the main repo root
+1. Every plan's `status` starts with `implemented` → `/clear`, then `/a-finish <story-number>` from the main repo root
 
-```text
-Keep: epic slug, story <story-number>, criterion <criterion-number>, branch <branch>, worktree paths, files changed, commits, verification commands, blockers.
-Drop: diff content, test output, exploration, subagent reports.
-```
-
-Then name the next command: `/a-check <story-number> <criterion-number>`, once the user has verified the criterion. Then stop. NEVER start the next criterion, and NEVER offer to.
+Then stop. NEVER start the next chunk, and NEVER offer to.
 
 ## Success Criteria
 
@@ -200,7 +198,7 @@ Then name the next command: `/a-check <story-number> <criterion-number>`, once t
 - [ ] any incongruity against `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` was appended to the plan's `## Findings`, never applied directly
 - [ ] `status: implemented` is set only after every step ticked, validation passed, and every commit landed, with `pr` set
 - [ ] `epic-progress.md` did not change
-- [ ] the `/compact` instructions were printed, and no offer to start the next criterion was made
+- [ ] the next `a-` command was named, and no offer to start the next chunk was made
 
 ## Error Handling
 

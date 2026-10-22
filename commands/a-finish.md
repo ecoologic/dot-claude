@@ -25,7 +25,7 @@ Global skills used in this command, per conventions `## Skills`: `ask-user-quest
 
 ## Purpose
 
-Close ONE story once every criterion is checked. This command should:
+Close ONE story once every chunk is implemented and has a PR. This command should:
 - apply the story's confirmed findings to `epic.md`, `epic-architecture.md`, and each touched repo's `CONTEXT.md`
 - record what the story actually changed against what its design said
 - set each plan's `pr`
@@ -34,7 +34,7 @@ Close ONE story once every criterion is checked. This command should:
 
 ## Rules
 
-- NEVER finish a story with a criterion whose plan `status` is not `implemented, simplified, reviewed`
+- NEVER finish a story with a criterion whose plan `status` does not start with `implemented`, or whose criterion branch has no PR
 - NEVER apply a finding the user did not confirm
 - NEVER remove a worktree with uncommitted changes or unpushed commits, and NEVER pass `--force`
 - NEVER remove a worktree without the user's confirmation in this run
@@ -66,14 +66,16 @@ A later step reads one of them only when it needs it, and only the section it na
 Gates:
 1. `story-<story-number>.md` reads `status: finished` → report it, and stop. This story is closed
 1. A criterion in `story-<story-number>.md`'s `## Acceptance Criteria` has no plan, per conventions `### Plan lookup` → STOP. Name `/a-plan <story-number>`
-1. A plan's `status` is not `implemented, simplified, reviewed` → STOP. Name `/a-implement` or `/a-check` for that plan's lead, per its status
+1. A plan's `status` does not start with `implemented` → STOP. Name `/a-implement <story-number> <lead>`
+1. Run Step 3's `gh pr list` calls now. Step 3 reuses their output. `gh` is missing or unauthenticated → STOP, and report it
+1. A plan's criterion branch has no PR in a repo it touches → STOP. Name the branch and the repo. The PR comes before the finish
 
 Output:
 ```text
 Story: <story-number> — <title>
 Branches: <criterion branch>, <criterion branch>
 Epic dir: <EPIC_DIR>
-Criteria: <count>, all reviewed
+Criteria: <count>, all implemented, each with a PR
 Findings: <count not yet marked Applied or Rejected, in story-<story-number>.md and every plan>
 ```
 
@@ -87,11 +89,9 @@ Find each criterion worktree per conventions `### Criterion worktree lookup`, wi
 
 ## Step 3: Set each plan's `pr`
 
-Per plan, per repo it touches, run `gh pr list --head <branch> --state all --json number,state` from `<dev-root>/<repo>`. Send every call in ONE message, as parallel Bash calls.
+Per plan, per repo it touches, run `gh pr list --head <branch> --state all --json number,state` from `<dev-root>/<repo>`. Send every call in ONE message, as parallel Bash calls. Step 1 runs them; this step reuses that output.
 
-1. Set `pr` in each `story-<story-number>-ac-*.md` header: `<repo>#<number>` per repo, comma-separated, else `none`. One Edit per plan, per conventions `## Document header`. Refresh `updated`
-1. `gh` is missing or unauthenticated → leave `pr` as it is, and report it as a risk
-1. No PR for a branch → report it. `/draft-pr` has not run there
+1. Set `pr` in each `story-<story-number>-ac-*.md` header: `<repo>#<number>` per repo, comma-separated. One Edit per plan, per conventions `## Document header`. Refresh `updated`
 
 ## Step 4: Apply the findings
 
@@ -148,9 +148,9 @@ Then stop. NEVER start the next story, and NEVER offer to.
 
 ## Success Criteria
 
-- [ ] every plan read `implemented, simplified, reviewed` when this command started
+- [ ] every plan's `status` started with `implemented`, and every criterion branch had a PR, when this command started
 - [ ] this command ran from the main repo root
-- [ ] every plan's `pr` is set, or the reason it is not is reported
+- [ ] every plan's `pr` is set
 - [ ] every finding applied was confirmed by the user in this run, and is marked `Applied to <doc> on <YYYY-MM-DD>`
 - [ ] every rejected finding is marked `Rejected on <YYYY-MM-DD>: <reason>`
 - [ ] `CONTEXT.md` changes are committed on the context branch; nothing was pushed, and no hook was skipped
@@ -167,7 +167,7 @@ When stopping due to a missing, unreadable, or malformed input:
 2. Print which step of this command failed (step number and name)
 
 - **Started inside a worktree** — print the main repo path, and stop
-- **A criterion has no plan, or its plan is not reviewed** — print the criterion and its status, name the command that must run first, and stop
+- **A criterion has no plan, its plan is not implemented, or its branch has no PR** — print the criterion and its status, name the command that must run first, and stop
 - **A worktree has uncommitted changes** — print `git status --porcelain`, and stop. NEVER stash, reset or discard
 - **A finding names a section its target doc does not have** — report it, and leave the row as it is. NEVER invent the section
 - **`git worktree remove` fails** — report the command and its output, keep the worktree, and carry on to Step 7

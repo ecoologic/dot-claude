@@ -40,7 +40,7 @@ Read `~/.claude/commands/a-templates/epic-progress.md` and follow its `## Row sh
 
 Stages also run outside `/a-cont`. Before trusting the matrix, refresh every row from its artefact's header, so this command stays idempotent no matter how it drifted.
 
-1. Every row's Artefact is a doc (`epic.md`, `epic-architecture.md`, `story-N.md` for the `a-story` and `a-finish` rows, `story-N-design.md`, `story-N-ac-M.md` for the `a-plan`, `a-implement` and `a-check` rows and a legacy `a-plan <n-m>` row, every `story-N-ac-*.md` for an `a-plan <n>` row of the earlier shape) → read every header with ONE Grep tool call: path `$EPIC_DIR`, glob `*.md`, pattern `^((updated|status|criteria|branch|pr):|# |### Criterion )`, output mode `content`, with line numbers. Each line carries its file name
+1. Every row's Artefact is a doc (`epic.md`, `epic-architecture.md`, `story-N.md` for the `a-story` and `a-finish` rows, `story-N-design.md`, `story-N-ac-M.md` for the `a-plan` and `a-implement` rows, a legacy `a-check` row and a legacy `a-plan <n-m>` row, every `story-N-ac-*.md` for an `a-plan <n>` row of the earlier shape) → read every header with ONE Grep tool call: path `$EPIC_DIR`, glob `*.md`, pattern `^((updated|status|criteria|branch|pr):|# |### Criterion )`, output mode `content`, with line numbers. Each line carries its file name
 1. Take each file's first match per key, within its first 7 lines. A later key match is body text. Exception: the `### Criterion <m>` lines of `story-N.md` list the story's criteria, wherever they sit
 1. Resolve each criterion to its plan per conventions `### Plan lookup`, from the `criteria` matches
 1. A file whose only match is its `#` title has no header. A file with no match is missing from disk
@@ -49,7 +49,7 @@ Stages also run outside `/a-cont`. Before trusting the matrix, refresh every row
 1. It differs, or the row has no Updated yet → copy `status` and `updated` from the header into the row
 1. No header at all → the artefact is legacy: Status becomes `legacy`, Updated `-`. Keep any tick the row already had; NEVER newly tick a legacy row
 1. The artefact is missing from disk → leave the row `[ ]`, Status and Updated unchanged
-1. Branch comes from a header, once it sets one: an `a-implement` or `a-check` row copies its plan's `branch`; every other row keeps `-`
+1. Branch comes from a header, once it sets one: an `a-implement` row, or a legacy `a-check` row, copies its plan's `branch`; every other row keeps `-`
 1. Tick a row `[x]` only when its refreshed Status ticks it, per the Done rule in the template's `## Columns`. NEVER downgrade or remove a tick already present
 1. A row refreshed here, or newly ticked, triggers the same `## Row shape` appends a tick in Step 4 triggers. Append those rows, then reconcile them too
 1. Repeat against that same Grep output until a pass changes nothing further. NEVER grep again in this step
@@ -58,6 +58,7 @@ Stages also run outside `/a-cont`. Before trusting the matrix, refresh every row
 
 1. Read the completion matrix top to bottom. The first row with `[ ]` is the next stage
 1. That row is `a-epic` → `a-cont` never runs `a-epic`. Read `epic.md`'s header: `status: draft` → the next command is `/a-epic <slug>`; headerless (legacy) → the next command is `/a-edit epic <details: add the document header>`. Go to Step 5 and gate with that reason and command
+1. That row is a legacy `a-check <n-m>` → `a-check` is retired. Go to Step 5 and gate with its plan's `status`, and the command `/a-implement <n> <m>`
 1. Every row ticked and `## Story Order` has no story left without rows → the epic is complete. Go to Step 6
 1. Every row ticked but a story remains in `## Story Order` → append that story's `a-story` row per the template's `## Row shape`, and take it as the next stage
 1. Extract the stage's command name and selector from the Stage cell
@@ -88,15 +89,10 @@ Print the exact command to type next, using the row that is now first unticked, 
 | `a-epic`, the first unticked row (always a gate, per Step 3) | `/a-epic <slug>` when `epic.md` is `draft`, or `/a-edit epic <details: add the document header>` when it is legacy |
 | `a-story <n>` | `/clear`, `/a-story <n>`, with `<n>` read from the row's Stage cell, never `<previous> + 1` |
 | `a-design <n>` | `/a-design <n>` |
-| `a-plan <n>`, right after an `a-check` row ticks | the `/draft-pr` line `a-check` printed, in that chunk's worktree, `/security-review` (optional), then `/clear`, `/a-plan <n>` from the main repo root |
-| `a-plan <n>`, reached directly | `/a-plan <n>` |
-| `a-implement <n-m>` whose criterion has no plan, per conventions `### Plan lookup`. This row wins over the two `a-implement` rows below | the print of the matching `a-plan <n>` row above |
-| `a-implement <n-m>`, right after an `a-check` row ticks | the `/draft-pr` line `a-check` printed, in that chunk's worktree, `/security-review` (optional), then `/clear`, then every ready criterion's `/a-implement <n> <m>`, per conventions `## Criterion branches`, one session each |
-| `a-implement <n-m>`, reached directly | every ready criterion's `/a-implement <n> <m>`, one session each |
-| `a-check <n-m>`, right after its `a-implement` row ticks | the `/compact` instructions `a-implement` already printed, then: review the browser result, verify what it did not cover, then `/a-check <n> <m>` |
-| `a-check <n-m>`, reached directly | `/a-check <n> <m>` |
-| `a-finish <n>`, right after the story's last unticked `a-check` row ticks | the `/draft-pr` line `a-check` printed, in the last chunk's worktree, `/security-review` (optional), then `/clear`, `/a-finish <n>` from the main repo root |
-| `a-finish <n>`, reached directly (`/draft-pr` already ran) | `/a-finish <n>`, from the main repo root |
+| `a-plan <n>` | `/clear`, then `/a-plan <n>` from the main repo root |
+| `a-implement <n-m>` whose criterion has no plan, per conventions `### Plan lookup`. This row wins over the `a-implement` row below | the print of the `a-plan <n>` row above |
+| `a-implement <n-m>` | every ready criterion's `/a-implement <n> <m>`, per conventions `## Criterion branches`, one session each |
+| `a-finish <n>` | `/clear`, then `/a-finish <n>` from the main repo root |
 | none — every row ticked and `## Story Order` is exhausted | nothing to run; report the epic complete |
 
 ## Important notes
