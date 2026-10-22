@@ -32,7 +32,7 @@ This command is not a pipeline stage. It NEVER appears in `epic-progress.md`, an
 | `architecture` | none | `/a-architecture` | `$EPIC_DIR/epic-architecture.md` |
 | `story` | `<story-number>` | `/a-story` | `$EPIC_DIR/story-<story-number>.md` |
 | `design` | `<story-number>` | `/a-design` | `$EPIC_DIR/story-<story-number>-design.md` |
-| `plan` | `<story-number> <criterion-number>` | `/a-plan` | `$EPIC_DIR/story-<story-number>-ac-<criterion-number>.md` |
+| `plan` | `<story-number> <criterion-number>` | `/a-plan` | `$EPIC_DIR/story-<story-number>-ac-<criterion-number>.md`, after conventions `### Plan lookup` |
 
 An artifact type whose owner command file does not exist under `~/.claude/commands/` is unsupported. Stop and say which command must be written first; NEVER reconstruct a contract from the artifact alone.
 
@@ -82,7 +82,7 @@ This command should:
 1. Empty guidance text → stop and ask what to revise.
 1. Unsupported artifact type → print the Supported Targets table and stop.
 1. `story` or `design` with no selector → resolve it per conventions `## Selector resolution`. Its ask lists the story numbers on disk.
-1. `plan` takes two numbers. Missing the story number → resolve it as above. Missing the criterion number → list the `story-<story-number>-ac-*.md` files on disk and ask which one to revise.
+1. `plan` takes two numbers. Missing the story number → resolve it as above. Missing the criterion number → list the `story-<story-number>-ac-*.md` files on disk, each with its `criteria`, and ask which one to revise. Resolve the criterion number per conventions `### Plan lookup`; no plan → STOP, and name `/a-plan <story-number>`.
 1. Resolve `$EPIC_DIR`.
 
 ## Step 2: Load the owner contract and the artifact
@@ -160,7 +160,7 @@ Report what this revision just made stale. Do not rewrite any of it in this run.
 | `epic-architecture.md` | every `story-N.md`, its own cascaded assumption rows, and every later stage for this epic |
 | `story-N.md` | that story's `story-N-design.md`, its `story-N-ac-M.md` files, and every later stage for that story |
 | `story-N-design.md` | that story's `story-N-ac-M.md` files, and every later stage for that story |
-| `story-N-ac-M.md` | that criterion's `/a-implement` and `/a-check` runs, and that story's `a-finish` |
+| `story-N-ac-M.md` | that chunk's `/a-implement` and `/a-check` runs, and that story's `a-finish` |
 
 Also report, every run:
 1. the artifact's row in `epic-progress.md` now lags the doc header; `/a-cont` refreshes its Status and Updated on its next run

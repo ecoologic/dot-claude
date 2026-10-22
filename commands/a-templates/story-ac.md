@@ -1,13 +1,13 @@
 ---
-description: "Template: story-N-ac-M.md, the one-criterion implementation plan produced by /a-plan"
+description: "Template: story-N-ac-M.md, the one-chunk implementation plan produced by /a-plan"
 disable-model-invocation: true
 ---
 
 # Plan document template
 
-`story-<story-number>-ac-<criterion-number>.md` lives at `$EPIC_DIR/story-<story-number>-ac-<criterion-number>.md`, beside `story-<story-number>-design.md`. `/a-plan` writes it; `/a-edit plan <story-number> <criterion-number>` revises it.
+`story-<story-number>-ac-<lead>.md` lives at `$EPIC_DIR/story-<story-number>-ac-<lead>.md`, beside `story-<story-number>-design.md`. `/a-plan` writes it; `/a-edit plan <story-number> <criterion-number>` revises it, with any member number.
 
-One file per acceptance criterion, shipped on its own branch and PR, per conventions `## Criterion branches`. `/a-plan` writes every plan of a story in one run, and sets `branch` on each plan's first write. `/a-implement` executes it with no access to the story, the design, or the conversation that produced them. `/a-implement` ticks each step, then sets `status: implemented` and `pr` in the header. `/a-check` appends `, simplified` and `, reviewed` to `status`. Both append their findings to this file's `## Findings`.
+One file per chunk, per conventions `## Chunks`, shipped on its own branch and PR, per conventions `## Criterion branches`. `/a-plan` writes one plan per run, and sets `criteria` and `branch` on the first write. `/a-implement` executes it with no access to the story, the design, or the conversation that produced them. `/a-implement` ticks each step, then sets `status: implemented` and `pr` in the header. `/a-check` appends `, simplified` and `, reviewed` to `status`. Both append their findings to this file's `## Findings`.
 
 ## Shape
 
@@ -17,11 +17,12 @@ The document is these H2 sections, in this order.
 ---
 updated: 2026-09-23T14:05+1000
 status: draft
-branch: PROP-123-s1-ac1-guest-email
+criteria: 1, 3
+branch: PROP-123-s1-ac1_3-guest-email
 pr: -
 ---
 
-# Plan <story-number>-<criterion-number>: <criterion title>
+# Plan <story-number>-<lead>: <chunk title>
 
 > Epic: <epic name>
 > Source Story: `$EPIC_DIR/story-<story-number>.md`
@@ -29,18 +30,20 @@ pr: -
 > Repos: <repo>, <repo>
 > Skills: <repo>/<path>/SKILL.md, <repo>/<path>/SKILL.md, or none
 
-## Criterion
+## Criteria
+
+### Criterion <member-number>: <criterion title>
 
 > _Given_ [precondition] \
 > _When_ [action] \
 > _Then_ [expected result]
 
 ### Outcome
-- What must be true when this criterion is complete
+- What must be true when every criterion of the chunk is complete
 
 ### Dependencies
 - `none`, or one line per prerequisite:
-- `AC <criterion-number>`: <the contract or file this plan consumes from that parent criterion>
+- `AC <criterion-number>`: <the contract or file this plan consumes from that parent chunk>
 - `Story <other-story-number>`: <the file, symbol or test that verifies it, or the user's decision>
 
 ## Files
@@ -50,7 +53,7 @@ pr: -
 | `src/checkout/index.ts` | edit | Exports the validator |
 
 ## Steps
-- [ ] Step <criterion-number>.1: <imperative title>
+- [ ] Step <lead>.1: <imperative title>
   **Type**: [component | hook | service | api | model | migration | test | config | refactor]
   **Files**: `path/a`, `path/b`
   **Implements**: the contract from `## Contracts`, or `none`
@@ -58,7 +61,7 @@ pr: -
   **Notes**: ...
   **Independent**: no
 
-- [ ] Step <criterion-number>.2: <imperative title>
+- [ ] Step <lead>.2: <imperative title>
   **Type**: test
   **Files**: `path/c`
   **Implements**: none
@@ -93,7 +96,7 @@ pr: -
 
 ## Out Of Scope
 - NEVER implement another criterion of this story:
-  - <other-criterion-number>: <its title>
+  - <non-member-criterion-number>: <its title>
 - NEVER broaden scope into unrelated cleanup or an opportunistic refactor
 - NEVER run any git command from a step marked independent
 
@@ -114,15 +117,15 @@ pr: -
 
 | Section | Rule |
 | --- | --- |
-| Criterion | The criterion copied VERBATIM from `story-<story-number>.md`, one clause per line, per conventions.md's Canonical blocks rule |
-| Outcome | What is true when the criterion is done, observable from outside the code. NEVER a restatement of the steps |
-| Dependencies | `none`, or one line per prerequisite. A parent criterion is an `AC <criterion-number>` line, which commands parse; its number may be higher than this criterion's. Any other prerequisite is verified in the codebase, or asked about, before the plan is written |
-| Files | One row per file this criterion touches. Exact path, `create` or `edit`, one clause on what changes. A file no step owns does not belong here |
-| Steps | Numbered `Step <criterion-number>.<k>`, in execution order. Each step delivers a coherent slice through every layer it touches, never one technology layer of several. `**Independent**: yes` ONLY when the step shares no file with any other step, and its description carries every path, name and signature it needs |
+| Criteria | One `### Criterion <m>` block per member, in number order. Each criterion copied VERBATIM from `story-<story-number>.md`, one clause per line, per conventions.md's Canonical blocks rule |
+| Outcome | What is true when every criterion of the chunk is done, observable from outside the code. NEVER a restatement of the steps |
+| Dependencies | `none`, or one line per prerequisite. A parent chunk is an `AC <criterion-number>` line, which commands parse per conventions `### Plan lookup`. It is never a member of this chunk. Any other prerequisite is verified in the codebase, or asked about, before the plan is written |
+| Files | One row per file the chunk touches. Exact path, `create` or `edit`, one clause on what changes. A file no step owns does not belong here |
+| Steps | Numbered `Step <lead>.<k>`, in execution order. Each step delivers a coherent slice through every layer it touches, never one technology layer of several. `**Independent**: yes` ONLY when the step shares no file with any other step, and its description carries every path, name and signature it needs |
 | Contracts | The exact signatures, types, names, routes, schema and migrations, copied verbatim from `story-<story-number>-design.md`, one block per file. NEVER paraphrased, NEVER invented, NEVER completed from a `TODO` |
-| Tests | The spec lines this criterion must make pass, in the repo's own test format, each with the file it lives in. The repo has no testing pattern for this area → say so, and name the manual check |
-| Verification | The exact commands, with what counts as a pass and the file each one came from. `a-plan` reads them from the repo: its `CLAUDE.md`, `CONTRIBUTING.md`, `README.md`, then `package.json` scripts, `Makefile`, CI files. A check with no command found is `- None`. The last row is `browser` when the criterion's _Then_ shows in a browser: its command starts the app, and `### Browser` holds the URL and the _Given_ / _When_ / _Then_ as browser steps. Otherwise no `browser` row and no `### Browser` |
-| Out Of Scope | Explicit NEVERs. Every other criterion of this story is named, by number and title |
+| Tests | The spec lines the criteria must make pass, in the repo's own test format, each with the file it lives in. The repo has no testing pattern for this area → say so, and name the manual check |
+| Verification | The exact commands, with what counts as a pass and the file each one came from. `a-plan` reads them from the repo: its `CLAUDE.md`, `CONTRIBUTING.md`, `README.md`, then `package.json` scripts, `Makefile`, CI files. A check with no command found is `- None`. The last row is `browser` when a criterion's _Then_ shows in a browser: its command starts the app, and `### Browser` holds the URL and the _Given_ / _When_ / _Then_ as browser steps. Otherwise no `browser` row and no `### Browser` |
+| Out Of Scope | Explicit NEVERs. Every non-member criterion of this story is named, by number and title |
 | Assumptions | Per conventions.md's Assumptions rule. No row may stay `open` or `cascaded` |
 | Findings | Per conventions `## Findings`. `a-implement` and `a-check` append rows. No rows when none were found |
 

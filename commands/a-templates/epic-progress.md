@@ -49,12 +49,12 @@ Repos: <repo>, <repo>, ...
 
 | Column | Content |
 | --- | --- |
-| Done | `[x]` only when Status is `approved`, else `[ ]`. An `a-story` row ticks on `approved` or `finished`; an `a-finish` row only on `finished`. An `a-plan <n>` row ticks when every plan of the story is `approved` or starts with `implemented`; a legacy `a-plan <n-m>` row ticks on its one plan's `approved` or any status starting `implemented`; an `a-implement` row on any status starting `implemented`; an `a-check` row only on `implemented, simplified, reviewed`. One exception: the seeded `a-epic` row, per `## Legacy matrix` |
+| Done | `[x]` only when Status is `approved`, else `[ ]`. An `a-story` row ticks on `approved` or `finished`; an `a-finish` row only on `finished`. An `a-plan <n>` row ticks when its plan is `approved` or starts with `implemented`, never while its Artefact is `-`; an `a-plan <n>` row of the earlier shape, Artefact `story-N-ac-*.md`, ticks when every plan of the story does; a legacy `a-plan <n-m>` row ticks on its one plan's `approved` or any status starting `implemented`; an `a-implement` row on any status starting `implemented`; an `a-check` row only on `implemented, simplified, reviewed`. One exception: the seeded `a-epic` row, per `## Legacy matrix` |
 | Stage | The command and its selector, exactly as `/a-cont` prints it: `a-epic`, `a-architecture`, `a-story 3`, `a-design 3`, `a-plan 3`, `a-implement 3-1`, `a-check 3-1`, `a-finish 3` |
-| Artefact | The doc's file name under `$EPIC_DIR`. An `a-plan <n>` row names `story-N-ac-*.md`, every plan of the story. An `a-implement` or `a-check` row names its criterion's `story-N-ac-M.md`. An `a-finish` row names its `story-N.md` |
-| Status | Copied from the artefact's `status` header. A headerless artefact: `legacy`. An `a-plan <n>` row: the status of its least advanced plan, in the order `draft`, `approved`, `implemented` |
-| Updated | Copied from the artefact's `updated` header, or `-`. An `a-plan <n>` row: the latest `updated` across its plans |
-| Branch | `a-implement` and `a-check` rows: the criterion branch from `story-N-ac-M.md`, per conventions `## Criterion branches`, or `-` until the header sets it. Every other row: `-` |
+| Artefact | The doc's file name under `$EPIC_DIR`. An `a-plan <n>` row names its chunk's `story-N-ac-<lead>.md`, or `-` until that plan exists; the earlier shape names `story-N-ac-*.md`, every plan of the story. An `a-implement` or `a-check` row names its chunk's `story-N-ac-<lead>.md`. An `a-finish` row names its `story-N.md` |
+| Status | Copied from the artefact's `status` header. A headerless artefact: `legacy`. An `a-plan <n>` row of the earlier shape: the status of its least advanced plan, in the order `draft`, `approved`, `implemented` |
+| Updated | Copied from the artefact's `updated` header, or `-`. An `a-plan <n>` row of the earlier shape: the latest `updated` across its plans |
+| Branch | `a-implement` and `a-check` rows: the criterion branch from their plan, per conventions `## Criterion branches`, or `-` until the header sets it. Every other row: `-` |
 
 The matrix follows `## Story Order`, never the number sequence: story 3 above runs first because `epic.md` puts it first.
 
@@ -63,14 +63,17 @@ The matrix follows `## Story Order`, never the number sequence: story 3 above ru
 1. Row 1 is always `a-epic`, row 2 is always `a-architecture`
 2. Then exactly ONE `a-story <n>` row: the first story in `epic.md`'s `## Story Order` whose `story-N.md` is missing or neither `approved` nor `finished`. NEVER seed a row per story, and NEVER seed more than one story ahead
 3. A story's `a-story` row ticks → append that story's `a-design` row, immediately below it
-4. A story's `a-story` row ticks → append one `a-plan <n>` row below the story's `a-design` row. Then read `story-N.md`'s acceptance criteria list, and append one `a-implement` and one `a-check` row per criterion, in criterion order
-5. Every `a-check` row of a story ticks → append that story's `a-finish` row
-6. A story's `a-finish` row ticks → re-read `epic.md`'s `## Story Order` and append the next story's `a-story` row, chosen per rule 2. No entry left → the epic is complete
+4. A story's `a-story` row ticks → append one `a-plan <n>` row below the story's `a-design` row, with Artefact `-`
+5. An `a-plan <n>` row ticks → append one `a-implement <n-lead>` and one `a-check <n-lead>` row for its chunk. Skip it when the story already has an `a-implement` row for a member: the earlier shape, one row per criterion
+6. Every `a-check` row of a story ticks → a criterion of `story-N.md` has no plan, per conventions `### Plan lookup` → append an `a-plan <n>` row, with Artefact `-`. Else → append that story's `a-finish` row
+7. A story's `a-finish` row ticks → re-read `epic.md`'s `## Story Order` and append the next story's `a-story` row, chosen per rule 2. No entry left → the epic is complete
 
 ## Mutability
 
 1. Stage and Artefact are set once. NEVER edit, move, or remove a row. Everything above the pending rows is the epic's history, in the order it actually happened
-1. An `a-implement` row whose Artefact is `-` or `commit <sha>` takes its criterion's `story-N-ac-M.md` as Artefact, once, on the next `/a-cont` run. This is the only change to a set Artefact
+1. A set Artefact changes in two cases only, once each, on the next `/a-cont` run:
+    1. An `a-plan <n>` row whose Artefact is `-` takes the story's plan that no other row names, once it exists
+    1. An `a-implement` or `a-check` row whose Artefact is `-`, `commit <sha>`, or a `story-N-ac-M.md` missing from disk takes the plan of its criterion, per conventions `### Plan lookup`, once one exists
 1. An `a-implement` row with no `a-check` row directly below it gains one there, once, on the next `/a-cont` run. This is the only insertion between existing rows
 1. Status, Updated and Branch refresh from the artefact's header on every `/a-cont` run. Done follows Status
 1. NEVER untick a row. A revised `approved` doc keeps `status: approved`, per conventions `## Document header`
@@ -92,6 +95,6 @@ An `epic-progress.md` without the header, or with the old `# | Stage | Selector 
 
 1. Tick a row only per the Done rule in `## Columns`. A `legacy` row keeps the tick it had and is never newly ticked, except the seeded `a-epic` row per `## Legacy matrix`
 2. Every stage records the command's own report, never its prose
-3. One row per stage per selector, in execution order
+3. One row per stage per selector, in execution order. One exception: a story has one `a-plan <n>` row per chunk
 4. `## Blocked` is empty while the run is healthy. A gate writes the stage, the exact failure, and the decision the user must make
 5. `$PLANNING_ROOT` is a git repository; the user commits `epic-progress.md` by hand, never `/a-cont`

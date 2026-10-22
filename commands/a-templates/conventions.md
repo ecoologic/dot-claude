@@ -12,7 +12,7 @@ Every `a-*` command reads this file as its own step 1 and follows it. A command 
 ```text
 <dev-root>/
 ├── foo-bar/                                  # main repo, tracks ./CONTEXT.md
-├── foo-bar--story-1-ac-1-guest-email/        # /wt worktree, sibling, per criterion
+├── foo-bar--story-1-ac-1-guest-email/        # /wt worktree, sibling, per chunk
 └── planning/                                 # git repo, the user commits it by hand
     └── checkout-flow/                        # epic slug
         ├── epic-architecture.md              # /a-architecture
@@ -21,7 +21,7 @@ Every `a-*` command reads this file as its own step 1 and follows it. A command 
         ├── epic-requirements.md              # /a-epic Step 0, from the raw idea
         ├── epic-stretch-goals.md             # /a-epic
         ├── epic.md                           # /a-epic
-        ├── story-1-ac-1.md                   # /a-plan, story 1 criterion 1
+        ├── story-1-ac-1.md                   # /a-plan, story 1 chunk led by criterion 1
         ├── story-1-ac-2.md
         ├── story-1-design.md                 # /a-design
         ├── story-1.md                        # /a-story
@@ -67,12 +67,12 @@ git rev-parse --path-format=absolute --git-dir --git-common-dir   # not --show-t
 | Command | Order |
 | --- | --- |
 | Planning stages | 1. The command's own argument 2. Memory 3. Stop and ask |
-| Every other `a-*` command | 1. The command's own argument 2. The current branch, when it matches `<issue-key>-s<story-number>-ac<criterion-number>-<ac-slug>` and exactly one `$PLANNING_ROOT/*/story-<story-number>.md` or `$PLANNING_ROOT/*/epic.md` carries that `issue-key` header 3. Memory 4. Stop and ask |
+| Every other `a-*` command | 1. The command's own argument 2. The current branch, when it matches `<issue-key>-s<story-number>-ac<criteria>-<ac-slug>` and exactly one `$PLANNING_ROOT/*/story-<story-number>.md` or `$PLANNING_ROOT/*/epic.md` carries that `issue-key` header 3. Memory 4. Stop and ask |
 
 1. `$ARGUMENTS` never carries an epic slug. The epic resolves per this table
 1. NEVER guess, NEVER create `$EPIC_DIR` from a guess
 1. A new epic slug is confirmed by the user before anything is written under it
-1. An AC slug is kebab-case, 3 words at most. `a-plan` picks it from the criterion; it needs no confirmation
+1. An AC slug is kebab-case, 3 words at most. `a-plan` picks it from the chunk; it needs no confirmation
 
 ## Memory
 
@@ -104,18 +104,18 @@ metadata:
 
 ## Criterion branches
 
-One acceptance criterion, one branch, one worktree and one PR per touched repo. Main is the base whenever it can be; a stack only bridges an unmerged parent criterion. Criteria with no unmerged parent run in parallel.
+One chunk, per `## Chunks`: one branch, one worktree and one PR per touched repo. Main is the base whenever it can be; a stack only bridges an unmerged parent chunk. Plans with no unmerged parent run in parallel.
 
-1. The criterion branch is `<issue-key>-s<story-number>-ac<criterion-number>-<ac-slug>`, eg `PROP-123-s1-ac2-email-format`. Criterion code lands only there
+1. The criterion branch is `<issue-key>-s<story-number>-ac<criteria>-<ac-slug>`. `<criteria>` is the plan's `criteria` joined with `_`, eg `PROP-123-s1-ac2_3-email-format`. One criterion: `PROP-123-s1-ac2-email-format`. Chunk code lands only there
 1. `<issue-key>` is the first `issue-key` header that is not `none` or missing, in this order: `story-<story-number>.md`, then `epic.md`. Neither has one → every branch in this section drops its `<issue-key>-` prefix, eg `s1-ac2-email-format`
-1. The parents are the `AC <criterion-number>` lines of the plan's `### Dependencies`. A parent may carry a higher number than its child. The parent branch is the parent plan's `branch` header
+1. The parents are the `AC <criterion-number>` lines of the plan's `### Dependencies`, each resolved per `### Plan lookup`. A parent is never a member of the same chunk. A parent may carry a higher number than its child. The parent branch is the parent plan's `branch` header
 1. Merged: `gh pr list --head <branch> --state merged --json number` prints a PR. NEVER test ancestry; a squash merge leaves none
 1. Base: no parent, or every parent merged → `origin/<default-branch>`, the default branch per `## Where a command runs`. Exactly one unmerged parent that exists locally → that parent branch. More than one unmerged parent → STOP, and name the parents to merge first
 1. Stacked: after `git fetch origin <default-branch>`, the parent branch exists locally, and `M=$(git merge-base HEAD <parent-branch>)` is not on the default branch: `git merge-base --is-ancestor "$M" origin/<default-branch>` fails. It holds after the parent branch gains commits, and after it squash-merges
 1. Fork point: `M` when stacked, else `git merge-base HEAD origin/<default-branch>`. Every range a command reviews or diffs starts there
 1. Rebase before push: stacked and the parent branch is merged → `git rebase --onto origin/<default-branch> <fork-point>`. A conflict → `git rebase --abort`, report the files, and stop. NEVER resolve it by guessing
 1. The PR targets the base. A base other than the default branch is a GitHub stack: `/draft-pr --base <parent-branch>`
-1. Ready: a criterion whose plan is `approved` and whose parents all have a `status` starting with `implemented`. Every ready criterion can run `/a-implement` in its own session
+1. Ready: a plan that is `approved` and whose parents all have a `status` starting with `implemented`. Every ready plan can run `/a-implement` in its own session
 1. The context branch `<issue-key>-s<story-number>-context` carries only `a-finish`'s `CONTEXT.md` commits, per its own step
 
 ### Criterion worktree lookup
@@ -143,7 +143,8 @@ Every planning doc starts with YAML frontmatter, above its `#` title:
 ---
 updated: 2026-09-23T14:05+1000
 status: draft
-branch: PROP-123-s1-ac1-guest-email
+criteria: 1, 3
+branch: PROP-123-s1-ac1_3-guest-email
 pr: foo-bar#123
 ---
 ```
@@ -153,10 +154,12 @@ pr: foo-bar#123
 | `updated` | every doc | The time of the last write, from `date +%Y-%m-%dT%H:%M%z`. Every write refreshes it |
 | `status` | the stage's primary doc: `epic.md`, `epic-architecture.md`, `story-N.md`, `story-N-design.md`, `story-N-ac-M.md` | `draft` while being written. `approved` only once the user gives final approval. `blocked` with the reason in the doc's `## Findings` or `## Assumptions`. `finished` on `story-N.md` only, set by `a-finish` once the story closes. On `story-N-ac-M.md` only, after `approved`: `implemented`, set by `a-implement` once the criterion is committed; then `implemented, simplified` and `implemented, simplified, reviewed`, each appended by `a-check` |
 | `issue-key` | `epic.md`, `story-N.md` | The Jira issue key, eg `PROP-123`, else `none`. `epic.md`: from `epic-requirements.md`, set by `a-epic`. `story-N.md`: the story's own key, set by `a-story`. Feeds the criterion branch, per `## Criterion branches` |
+| `criteria` | `story-N-ac-M.md` only | The chunk's criterion numbers, ascending, comma-separated. Set by `a-plan` on its first write. Per `## Chunks` |
 | `branch` | `story-N-ac-M.md` only | The criterion branch, set by `a-plan` on its first write. Per `## Criterion branches` |
 | `pr` | `story-N-ac-M.md` only | `<repo>#<number>` per repo with a PR for the criterion branch, comma-separated, else `none`. Set by `a-implement`, refreshed by `a-finish` |
 
 1. Update each key with one exact Edit of its line. NEVER rewrite the header block as a whole
+1. `criteria` and `branch` change only while the plan is `draft`. NEVER change them once it is `approved`: `a-implement` creates the branch from them
 1. A later revision of a doc past `draft` keeps its status and refreshes `updated`
 1. `a-implement` records its status in `story-N-ac-M.md`'s header. `a-finish` records its status in `story-N.md`'s header
 1. A doc without a header is legacy. Its owning command, or `/a-edit`, adds the header the next time it writes that doc. NEVER bulk-migrate
@@ -187,8 +190,31 @@ A story's _As a_ / _I want_ / _So that_ and a criterion's _Given_ / _When_ / _Th
 | --- | --- | --- |
 | `a-epic` | A story is a cohesive slice of user value, shippable and testable alone | A story per layer, or one that only builds infrastructure |
 | `a-story` | An acceptance criterion is a slice of that story, demonstrable end to end | A criterion that is "add the table", "add the endpoint", "add the form" |
-| `a-plan` | The plan delivers the criterion through every layer it touches | A plan phased by layer |
-| `a-implement` | Every commit is a working increment | A commit that leaves the criterion half-wired |
+| `a-plan` | The plan delivers every criterion of its chunk through every layer it touches | A plan phased by layer |
+| `a-implement` | Every commit is a working increment | A commit that leaves a criterion half-wired |
+
+## Chunks
+
+A chunk is one or more acceptance criteria of one story, covered by one plan. It is planned, branched, implemented and checked as one unit. `a-plan` sizes and picks each chunk.
+
+1. Size target: at most 1000 LOC (lines of code). LOC counts lines added and changed, tests included. Generated files, lockfiles and snapshots do not count
+1. A story of at most 1000 LOC is one chunk. Split only a bigger story. Why: every chunk costs one branch, one PR and one review
+1. A bigger story splits into vertical slices: each chunk's criteria share a file or a contract. NEVER group criteria only to fill the size
+1. The lead is the chunk's lowest criterion number. The plan file is `story-<story-number>-ac-<lead>.md`
+1. The plan's `criteria` header lists every member. A plan with no `criteria` header covers only its own number
+1. A criterion is in at most one plan
+1. The chunks of one story run in sequence, as a linear stack: each new chunk's parent is the last chunk not yet merged
+1. "Criterion branch", "criterion worktree" and a plan's `<criterion-number>` name the chunk's branch, worktree and lead
+
+### Plan lookup
+
+Resolves a criterion number `<n>` to its plan. Every command that takes a criterion number runs it first.
+
+1. Grep `^criteria:` over `$EPIC_DIR/story-<story-number>-ac-*.md`
+1. The file whose list holds `<n>` is the plan
+1. No list holds `<n>` → `story-<story-number>-ac-<n>.md`, when it exists with no `criteria` header, is the plan
+1. Else `<n>` has no plan
+1. From here on, the command's `<criterion-number>` is the plan's lead
 
 ## Bulk approval
 

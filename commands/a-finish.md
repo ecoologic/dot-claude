@@ -1,5 +1,5 @@
 ---
-description: Close one story after its last criterion - apply its findings upstream, record drift, remove the criterion worktrees
+description: Close one story after its last chunk - apply its findings upstream, record drift, remove the criterion worktrees
 argument-hint: "[<story-number>] [details]"
 allowed-tools: [Read, Glob, Grep, Write, Edit, Bash, AskUserQuestion, Skill]
 disable-model-invocation: true
@@ -14,7 +14,7 @@ disable-model-invocation: true
 | **In** | `~/.claude/commands/a-templates/conventions.md` | Shared path resolution, selector resolution, and repo conventions |
 | **In/Out** | `$EPIC_DIR/story-<story-number>.md` | The criteria and `## Findings`. Mark findings applied or rejected, and set `status: finished`. NEVER change any other section |
 | **In** | `$EPIC_DIR/story-<story-number>-design.md` | What the story was designed to change |
-| **In/Out** | `$EPIC_DIR/story-<story-number>-ac-*.md` | Every criterion's plan. Read the header, its criterion `branch` included, and `## Findings`. Set `pr`, and mark `## Findings` cells applied or rejected. NEVER change any other section |
+| **In/Out** | `$EPIC_DIR/story-<story-number>-ac-*.md` | Every chunk's plan. Read the header, its criterion `branch` included, and `## Findings`. Set `pr`, and mark `## Findings` cells applied or rejected. NEVER change any other section |
 | **In/Out** | `$EPIC_DIR/epic.md` | Apply the confirmed findings that target it |
 | **In/Out** | `$EPIC_DIR/epic-architecture.md` | Apply the confirmed findings that target it. Bring `## Change Inventory` and `## Story Mapping` in line with what shipped |
 | **In/Out** | `<worktree>/CONTEXT.md`, per touched repo | Apply the confirmed term findings, committed on the context branch, per conventions `## Criterion branches` |
@@ -65,8 +65,8 @@ A later step reads one of them only when it needs it, and only the section it na
 
 Gates:
 1. `story-<story-number>.md` reads `status: finished` → report it, and stop. This story is closed
-1. A criterion in `story-<story-number>.md`'s `## Acceptance Criteria` has no `story-<story-number>-ac-<criterion-number>.md` → STOP. Name `/a-plan <story-number>`
-1. A plan's `status` is not `implemented, simplified, reviewed` → STOP. Name `/a-implement` or `/a-check` for that criterion, per its status
+1. A criterion in `story-<story-number>.md`'s `## Acceptance Criteria` has no plan, per conventions `### Plan lookup` → STOP. Name `/a-plan <story-number>`
+1. A plan's `status` is not `implemented, simplified, reviewed` → STOP. Name `/a-implement` or `/a-check` for that plan's lead, per its status
 
 Output:
 ```text
@@ -148,7 +148,7 @@ Then stop. NEVER start the next story, and NEVER offer to.
 
 ## Success Criteria
 
-- [ ] every criterion's plan read `implemented, simplified, reviewed` when this command started
+- [ ] every plan read `implemented, simplified, reviewed` when this command started
 - [ ] this command ran from the main repo root
 - [ ] every plan's `pr` is set, or the reason it is not is reported
 - [ ] every finding applied was confirmed by the user in this run, and is marked `Applied to <doc> on <YYYY-MM-DD>`

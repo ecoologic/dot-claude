@@ -39,7 +39,7 @@ Agree ONE story's design with the user, then record it. This command should:
 - review the agreed design on four axes, and record what that review finds
 - settle every assumption it coins, and inherit only what routes to this doc
 - record any incongruity against `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` as a finding
-- produce one design document that `/a-plan` turns into per-criterion plans
+- produce one design document that `/a-plan` turns into chunk plans
 
 ## Rules
 

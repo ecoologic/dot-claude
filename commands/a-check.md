@@ -1,5 +1,5 @@
 ---
-description: Simplify, then review with fixes, one implemented acceptance criterion on its criterion branch, then ready it for push
+description: Simplify, then review with fixes, one implemented chunk of acceptance criteria on its criterion branch, then ready it for push
 argument-hint: "[<story-number>] [<criterion-number>] [details]"
 allowed-tools: [Read, Glob, Grep, Edit, Bash, Agent, AskUserQuestion, Skill]
 disable-model-invocation: true
@@ -24,12 +24,12 @@ Read the repo skills the plan's `> Skills:` line lists, per conventions `## Skil
 
 ## Purpose
 
-Check ONE implemented acceptance criterion, once the user has verified it, on its criterion branch. This command should:
+Check ONE implemented chunk of acceptance criteria, once the user has verified it, on its criterion branch. This command should:
 - run `simplify` on the criterion branch, validate the targeted rungs, and commit
 - run `code-review high --fix` on the criterion branch, validate the full ladder, and commit
 - append `simplified`, then `reviewed`, to the plan's `status`
 - record any incongruity against `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` as a finding
-- rebase onto the default branch once the parent criterion has merged, per conventions `## Criterion branches`
+- rebase onto the default branch once the parent chunk has merged, per conventions `## Criterion branches`
 
 ## Rules
 
@@ -48,7 +48,8 @@ Check ONE implemented acceptance criterion, once the user has verified it, on it
 1. Read `~/.claude/commands/a-templates/conventions.md`. Follow its selector resolution.
 1. `$ARGUMENTS` = `[<story-number>] [<criterion-number>] [details]`. The first integer is the story number, the second is the criterion number; the rest is high-priority guidance for this run, passed to both skills.
 1. No story number in `$ARGUMENTS` → resolve it per conventions `## Selector resolution`.
-1. No criterion number in `$ARGUMENTS` → resolve the lowest criterion of that story whose `story-<story-number>-ac-<criterion-number>.md` `status` starts with `implemented` and does not end with `reviewed`. Report which one that resolved to before continuing.
+1. No criterion number in `$ARGUMENTS` → resolve the lowest lead of that story whose plan `status` starts with `implemented` and does not end with `reviewed`. Report which one that resolved to before continuing. No plan qualifies, and a criterion of the story has no plan, per conventions `### Plan lookup` → STOP. Name `/a-plan <story-number>`.
+1. Resolve the criterion number to its plan, per conventions `### Plan lookup`. No plan → STOP. Name `/a-plan <story-number>`. From here on, `<criterion-number>` is the plan's lead.
 
 Read (stop if any are missing):
 - `$EPIC_DIR/story-<story-number>-ac-<criterion-number>.md`: its header, `> Skills:` line, `### Dependencies`, `## Verification` and `## Out Of Scope`
@@ -137,7 +138,12 @@ Summarize:
 6. findings appended to the plan
 7. the rebase, and the base, per worktree
 
-Then name the next commands, in each worktree: `/draft-pr`, or `/draft-pr --base <parent-branch>` when the base is the parent branch, then `/security-review` (optional). Then `/clear`, and `/a-implement <story-number> <criterion-number>` for every ready criterion, per conventions `## Criterion branches`, one session each. No criterion left without `implemented, simplified, reviewed` → `/a-finish <story-number>` from the main repo root. Then stop. NEVER start them, and NEVER offer to.
+Then name the next commands, in each worktree: `/draft-pr`, or `/draft-pr --base <parent-branch>` when the base is the parent branch, then `/security-review` (optional). Then `/clear`, and the first match:
+1. A ready plan, per conventions `## Criterion branches` → `/a-implement <story-number> <lead>` for each, one session each
+1. A criterion of the story has no plan, per conventions `### Plan lookup` → `/a-plan <story-number>` from the main repo root
+1. Every plan is `implemented, simplified, reviewed` → `/a-finish <story-number>` from the main repo root
+
+Then stop. NEVER start them, and NEVER offer to.
 
 ## Success Criteria
 

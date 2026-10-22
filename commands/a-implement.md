@@ -1,5 +1,5 @@
 ---
-description: Implement one acceptance criterion from its approved plan, on its own branch and worktree, then commit
+description: Implement one chunk of acceptance criteria from its approved plan, on its own branch and worktree, then commit
 argument-hint: "[<story-number>] [<criterion-number>] [details]"
 allowed-tools: [Read, Glob, Grep, Write, Edit, Bash, Agent, AskUserQuestion, Skill]
 disable-model-invocation: true
@@ -24,7 +24,7 @@ Read and invoke the repo skills the plan's `> Skills:` line lists, per conventio
 
 ## Purpose
 
-Implement ONE acceptance criterion exactly as its approved plan says, then commit it. This command should:
+Implement ONE chunk of acceptance criteria exactly as its approved plan says, then commit it. This command should:
 - find the criterion worktree, or create it on its base, per conventions `## Criterion branches`
 - execute the plan's steps in order, in the main session
 - dispatch subagents only for the steps the plan marks independent
@@ -37,7 +37,7 @@ Implement ONE acceptance criterion exactly as its approved plan says, then commi
 
 ## Rules
 
-- NEVER implement a different acceptance criterion than the one requested
+- NEVER implement an acceptance criterion outside the requested chunk
 - NEVER broaden scope into unrelated cleanup, opportunistic refactors, or another acceptance criterion
 - NEVER start without an approved plan. The plan's header reads `status: approved`, see Step 1
 - NEVER change the plan's steps, files, contracts or scope here. A plan gap is a gate, see Step 3
@@ -59,7 +59,8 @@ Implement ONE acceptance criterion exactly as its approved plan says, then commi
 1. Read `~/.claude/commands/a-templates/conventions.md`. Follow its selector resolution.
 1. `$ARGUMENTS` = `[<story-number>] [<criterion-number>] [details]`. The first integer is the story number, the second is the criterion number; the rest is high-priority guidance for this run.
 1. No story number in `$ARGUMENTS` → resolve it per conventions `## Selector resolution`. Its ask lists the story numbers that have a `story-N-ac-M.md` on disk with `status: approved`.
-1. No criterion number in `$ARGUMENTS` → resolve the lowest ready criterion of that story, per conventions `## Criterion branches`. Report which one that resolved to before continuing.
+1. No criterion number in `$ARGUMENTS` → resolve the lowest lead of a ready plan of that story, per conventions `## Criterion branches`. Report which one that resolved to before continuing. No plan qualifies, and a criterion of the story has no plan, per conventions `### Plan lookup` → STOP. Name `/a-plan <story-number>`.
+1. Resolve the criterion number to its plan, per conventions `### Plan lookup`. No plan → STOP. Name `/a-plan <story-number>`. From here on, `<criterion-number>` is the plan's lead.
 
 Read (stop if any are missing):
 - `$EPIC_DIR/story-<story-number>-ac-<criterion-number>.md`
@@ -166,14 +167,14 @@ Per conventions `## Document header`, one Edit per key of the plan's header:
 
 Summarize:
 1. files changed, per worktree
-2. the criterion covered, in one sentence
+2. the criteria covered, in one sentence
 3. the `browser` result first, with the GIF path, or why it did not run. Then the validation result, per `## Verification` row, and every rung skipped
 4. the commits, as `<repo> <7-char sha> <subject>`
 5. the plan's header: `status`, `branch`, `pr`, and the base per worktree
 6. the assumption ledger: rows verified, rows the user resolved, rows invalidated
 7. findings appended to the plan
 8. blockers or risks
-9. whether another criterion is unblocked
+9. whether another chunk is unblocked
 
 Then print the `/compact` instructions, as one fenced block the user pastes after `/compact`:
 
@@ -187,7 +188,7 @@ Then name the next command: `/a-check <story-number> <criterion-number>`, once t
 ## Success Criteria
 
 - [ ] the plan's header read `status: approved` when this command started, and its `## Assumptions` carried no `open` or `cascaded` row
-- [ ] exactly one acceptance criterion is implemented: the one requested
+- [ ] exactly one chunk is implemented: the plan the requested criterion resolves to, per conventions `### Plan lookup`
 - [ ] one worktree per touched repo holds the criterion branch, created on its base per conventions `## Criterion branches`; none was created when one existed
 - [ ] the steps ran in order; only steps marked independent ran in subagents, dispatched in one message
 - [ ] no subagent ran a `git` command
