@@ -20,5 +20,9 @@ if [[ -z "$slug" ]]; then
 fi
 
 plan="$claude_dir/plans/$slug.md"
+if [[ ! -f "$plan" ]]; then
+  echo "No plan file for slug $slug"
+  exit 0
+fi
 printf '%s' "$plan" | pbcopy
 echo "$plan"

@@ -2,7 +2,7 @@
 
 Read this file for each important decision, from the `ask-user-question` skill or the `/pros-cons` command.
 
-1. The options come from the decision at hand. Under `/pros-cons`, they come from the most recent `AskUserQuestion` call: keep its labels and order
+1. The options come from the decision at hand. Under `/pros-cons`, they come from the source its Source section picks: keep its labels and order
 1. ALWAYS recommend one option. Why: the user wants a default to accept or veto
 
 ## Research
