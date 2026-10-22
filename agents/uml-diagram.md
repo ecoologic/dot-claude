@@ -23,7 +23,7 @@ The caller names the mode. Stop and say so when it names none.
 
 ### Mode `pr`
 
-`REPO`, `SHA`, `BRANCH`, `DEFAULT_BRANCH` and the PR's numbered description list. Stop and say so when any of them is missing.
+`REPO`, `SHA`, `BRANCH`, `DEFAULT_BRANCH` and the PR's numbered description list. Stop and say so when any of them is missing. Optional: the PR template's design comment.
 
 ### Mode `design`
 
@@ -70,6 +70,7 @@ Mode `pr`:
    3. `stateDiagram-v2` for a changed lifecycle.
 4. NEVER draw a flowchart of the commit history.
 5. The legend links to permalinks, NOT to local paths: `https://github.com/$REPO/blob/$SHA/<path>#L<line>`.
+6. The template's design comment wins over rules 2 and 3 and the blue and dotted rule, eg its markers or its preferred forms. An activity diagram is a `flowchart`. The legend states the markers used.
 
 Mode `design`:
 

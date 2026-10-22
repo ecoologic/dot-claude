@@ -15,9 +15,7 @@ Push the current branch with `/push`. Then open a draft PR (Pull Request), or up
 
 ### 1. Preflight
 
-Run all checks BEFORE anything that writes. Stop at the first failure. Report the exact reason.
-
-Shell variables do not survive between `Bash` calls. Write the resolved values literally in every later command, or redefine them in the same call.
+Run all checks BEFORE anything that writes. Stop at the first failure. Report the exact reason. Shell variables do not survive between `Bash` calls. Write the resolved values literally in every later command, or redefine them in the same call.
 
 1. Resolve the values:
 
@@ -25,6 +23,7 @@ Shell variables do not survive between `Bash` calls. Write the resolved values l
 git rev-parse --show-toplevel
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 DEFAULT_BRANCH="$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)"
+REPO="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
 ```
 
 2. `BRANCH` is `DEFAULT_BRANCH` → STOP
@@ -49,17 +48,7 @@ Report: its step 6 report, or the failed command and its error.
 3. Verify. `git rev-parse HEAD` MUST equal `git rev-parse "origin/$BRANCH"`. Else STOP, print the agent's report, and tell the user to run `/push`
 4. `HEAD` never moves after this step
 
-### 3. Write the title and the TLDR
-
-Sources: the branch name and `git log --oneline "origin/$BASE_BRANCH..HEAD"`. NEVER the diff.
-
-1. Title: telegraphic, a few words, led by the branch name. NO conventional-commit prefix. Connected PRs in different repos share one prefix
-2. TLDR: 6 numbered items max, 100 words max in total. HARD limits
-3. Each item: what changes for the user or the developer, or why it matters. A decision between real alternatives gets its reason as one clause, inside the limit
-4. NEVER repeat the title. NEVER name files or symbols
-5. The TLDR replaces the template's empty `-` stub under its description header
-
-### 4. Read the diff once
+### 3. Read the diff once
 
 The ONLY step that reads diff content. EVERY `git diff` carries these excludes:
 
@@ -68,26 +57,42 @@ EXCLUDES=(':(exclude)**/*.lock' ':(exclude)**/pnpm-lock.yaml' ':(exclude)**/*.sn
 ```
 
 1. `git diff --shortstat "origin/$BASE_BRANCH...HEAD" -- . "${EXCLUDES[@]}"`. Insertions plus deletions is `DIFF_TOTAL`
-2. `DIFF_TOTAL` above 100 → read the full diff: `git diff "origin/$BASE_BRANCH...HEAD" -- . "${EXCLUDES[@]}"`
-3. `DIFF_TOTAL` of 100 or less → list paths with `--name-only`. Keep only interface paths: routes and controllers, public entry points (`package.json` `exports`/`main`/`types`, `src/index.*`, `__init__.py`, `mod.rs`), migrations (`migrations/`, `db/migrate/`, `prisma/schema.prisma`, `alembic/versions/`). Read the diff of those paths only. None → skip step 5
+2. `git diff "origin/$BASE_BRANCH...HEAD" -- . "${EXCLUDES[@]}"`
+
+### 4. Write the title and the TLDR
+
+Sources: the branch name, `git log --oneline "origin/$BASE_BRANCH..HEAD"` and the diff. Commit subjects are hints. The diff decides what changed.
+
+1. Title: telegraphic, a few words
+    1. Inspired by the branch name
+    1. NO Jira key, conventional-commit prefix, story or AC (Acceptance Criteria) numbers
+    1. Connected PRs in different repos share one prefix
+2. TLDR: 6 numbered items MAX, 100 words MAX. HARD limits
+3. Each item: one important change, for the user (feature) or the developer (refactor)
+    1. Start with a verb of change: adds, removes, replaces, moves, renames, fixes
+    1. A behaviour change states the before and the after
+    1. NEVER describe a state, or what stays the same. A reader MUST learn what this PR does
+    1. A sub-item explains WHY, only when needed
+4. NEVER repeat the title. NEVER name files or symbols
+5. The TLDR replaces the empty `-` stub under the description header. No stub → it goes after the description's comments and ticket line
 
 ### 5. APIs and Migrations
 
-Subsections after the TLDR, in this order: `### APIs`, `### Migrations`, `### Changes`. Every line points at a diff line from step 4, else it is not listed.
+Subsections after the TLDR, in this order: `### APIs`, `### Migrations`. Every line points at a diff line, else it is not listed.
 
 1. Endpoints: method uppercase. Path as it resolves at runtime, mount prefix included; `grep` for the mount when the diff lacks it
 2. Path params in `{braces}`: `:id`, `<int:id>`, `[id]` all become `{id}`
 3. `Body:` and query params ONLY when they changed, per the **api** skill's endpoint format
 4. Markers: `+` added, `~` contract changed (body, query, response, status, auth), `-` removed. Internals-only changes are NOT listed
-5. Public exports: a second fenced block, tagged with the source language, same markers. Only symbols reachable from a public entry point
+5. Public exports: a second fenced block, tagged with the source language, same markers. Only symbols reachable from a public entry point (`package.json` `exports`/`main`/`types`, `src/index.*`, `__init__.py`, `mod.rs`)
 6. Migrations: canonical DDL, one `;`-terminated statement per line, forward only. ORM schema edits become the equivalent DDL
 7. OMIT an empty block. OMIT an empty subsection. NEVER write `N/A`
 
 ````markdown
 ## Description
 
-1. Users export their own data as CSV from the account page.
-2. One new endpoint and table; existing exports untouched.
+1. Adds CSV export of a user's own data to the account page.
+2. Replaces the status query param with a filter object.
 
 ### APIs
 
@@ -103,21 +108,23 @@ CREATE TABLE exports (id uuid PRIMARY KEY, user_id uuid NOT NULL);
 ```
 ````
 
-### 6. Diagram when large
+### 6. Diagram when large (skip)
 
-1. `DIFF_TOTAL` of 300 or less → skip
-2. Call the `Agent` tool ONCE, `subagent_type: "uml-diagram"`, with the branch context and `SHA="$(git rev-parse HEAD)"`
-3. Paste its `### Changes` section VERBATIM as the last subsection. Undiagrammable → omit it
+We currently have a service for this step; DON'T DRAW ANY UML. Move to the next now.
+
+1. The design section: the template section whose comment asks for diagrams. `LIMIT`: the diff size its comment sets, else 300. `DIFF_TOTAL` of `LIMIT` or less → skip
+2. Call the `Agent` tool ONCE, `subagent_type: "uml-diagram"`, mode `pr`. Pass `REPO`, `SHA="$(git rev-parse HEAD)"`, `BRANCH`, `BASE_BRANCH` as `DEFAULT_BRANCH`, the TLDR, and the design section's comment verbatim
+3. Paste its `### Changes` section VERBATIM at the end of the design section, else as the last description subsection. Undiagrammable → omit it
 
 ### 7. Fill the rest of the template
 
-Steps 3 to 6 write ONLY inside the description section. Outside it, fill only what the diff or the branch name answers mechanically. An untouched prose item beats a guess.
+Steps 4 to 6 write ONLY inside the description and design sections. Elsewhere, fill only what the diff or the branch name answers mechanically. An untouched prose item beats a guess.
 
 1. Obey the template's instruction comments
 2. NEVER delete a section, comment, legend or footer
 3. `ISSUE_KEY` set and the ticket slot empty → fill it. The slot is the line after a comment that shows a ticket URL, else the empty `-` item under the tickets header. Write the URL in the format the template shows, else the bare `ISSUE_KEY`
 4. NEVER touch other tickets, documentation links, screenshots or testing prose. These belong to the author
-5. Mark EVERY checklist item. Relevant: the change needs it, eg a new env var needs `.env.template` and 1Password. Judge relevance from the diff, never from the change type (bug fix, feature)
+5. Mark EVERY checklist item, spelt as the template legend shows (eg `[X]`). Relevant: the change needs it, eg a new env var needs `.env.template` and 1Password. Judge relevance from the diff, never from the change type (bug fix, feature)
 
 | Relevant | Done | Mark |
 |---|---|---|
@@ -126,7 +133,7 @@ Steps 3 to 6 write ONLY inside the description section. Outside it, fill only wh
 | Yes | No | `[ ]`, plus the reason when the template legend asks for one |
 
 6. A relevant action outside this repo (Postman, 1Password, a Terraform PR): NEVER tick it. Leave `[ ]` with "author to confirm". The diff cannot show it done
-7. A tests question: `👍 Yes` when the diff changes test files; `🙅 No, they aren't needed` when it touches no executable code. Else leave it unticked
+7. Tests, as an item or a question: done when the diff changes test files. Not applicable when it touches no executable code. Else not done. A question keeps the template's own answer wording
 
 ### 8. Create or update
 
@@ -151,12 +158,11 @@ gh stack link "$(gh pr view "$BASE_BRANCH" --json number -q .number)" "$(gh pr v
 MERGE into the existing body. NEVER overwrite it.
 
 1. `gh pr view "$PR_URL" --json body -q .body > "$OLD_BODY_FILE"`
-2. Replace the description section, down to the next header of its level, with the new one
-3. No description section → add the new one first
-4. Keep EVERY other section byte for byte. Step 7 fills only unresolved items
-5. `gh pr edit "$PR_URL" --body-file "$BODY_FILE"`
-6. NEVER pass `--title`, `--draft` or `--ready`
-7. Pass `--base "$BASE_BRANCH"` ONLY when `--base` differs from the PR's `baseRefName`, or the PR's base has a merged PR
+2. Replace the description section, down to the next header of its level, with the new one. No description section → add the new one first. A new diagram replaces the old `### Changes` subsection
+3. Keep EVERY other section byte for byte. Step 7 fills only unresolved items
+4. `gh pr edit "$PR_URL" --body-file "$BODY_FILE"`
+5. NEVER pass `--title`, `--draft` or `--ready`
+6. Pass `--base "$BASE_BRANCH"` ONLY when `--base` differs from the PR's `baseRefName`, or the PR's base has a merged PR
 
 ### 9. Report
 
@@ -166,13 +172,10 @@ MERGE into the existing body. NEVER overwrite it.
 4. The push agent's report
 5. Template items filled, and items left for the author
 6. UPDATE mode: the derived title, when it differs from the PR's
-7. `DIFF_TOTAL` above 300 and no diagram → one clause on why
+7. `DIFF_TOTAL` above `LIMIT` and no diagram → one clause on why
 
-## Important Notes
+## Rules
 
-1. **NEVER** mark the PR ready for review
-2. **DO NOT** do anything beyond the push and the draft PR
-
-## Error Handling
-
-A failed step: report the command and its error. Stop. Do not retry.
+1. NEVER mark the PR ready for review
+2. NEVER do anything beyond the push and the draft PR
+3. A failed step: report the command and its error. Stop. NEVER retry
