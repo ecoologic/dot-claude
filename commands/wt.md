@@ -29,7 +29,8 @@ WORKTREE_DIR="$(dirname "$MAIN_REPO_DIR")/$(basename "$MAIN_REPO_DIR")--${BRANCH
 ```
 
 1. `WORKTREE_DIR` exists → report it and stop. NEVER overwrite it.
-1. Print `WORKTREE_DIR` and `BRANCH`. Ask the user to confirm. Anything but a yes → stop.
+1. The calling command already got the user's yes for this worktree in this run → skip the next item.
+1. Print `WORKTREE_DIR` and `BRANCH`. Ask the user to confirm, and whether to run `scripts/setup-worktree.sh` when the worktree has it. Anything but a yes → stop.
 
 ### 2. Update main
 
@@ -46,10 +47,10 @@ WORKTREE_DIR="$(dirname "$MAIN_REPO_DIR")/$(basename "$MAIN_REPO_DIR")--${BRANCH
 
 1. Print `WORKTREE_DIR` and `BRANCH`.
 1. Print `/cd <WORKTREE_DIR>` for the user to type. `/cd` is a harness built-in. NEVER claim you ran it.
-1. `$WORKTREE_DIR/scripts/setup-worktree.sh` exists → offer to run it from `WORKTREE_DIR`.
+1. `$WORKTREE_DIR/scripts/setup-worktree.sh` exists and the user said yes to it in step 1 → run it from `WORKTREE_DIR`.
 
 ## Rules
 
 1. NEVER create symlinks, copy files, or clean anything up.
-1. NEVER run the setup script without the user's yes.
+1. NEVER run the setup script without the user's yes from step 1, or from the calling command.
 1. A command fails → report the command and its error. Stop. NEVER retry.

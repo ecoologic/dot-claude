@@ -125,7 +125,7 @@ Once per touched repo. `<branch>` is the plan's `branch` header. The command nam
 1. Each repo resolves to `<dev-root>/<repo>`, the sibling of `$PLANNING_ROOT`, per `## Folder layout`
 1. Run `git -C <dev-root>/<repo> worktree list --porcelain`. The `branch refs/heads/<branch>` entry's `worktree` line is the worktree. Use it
 1. No entry → the command's own outcome: STOP, record `none`, or create the worktree
-1. Create: the local `<branch>` exists first, on the base the command names. Read `~/.claude/commands/wt.md` and follow its text from `<dev-root>/<repo>`, with `<branch>` as its argument, eg `PROP-123-s1-ac2-email-format`. It checks out the local branch. Then run `./scripts/setup-worktree.sh` from the new worktree when it exists
+1. Create: the local `<branch>` exists first, on the base the command names. Read `~/.claude/commands/wt.md` and follow its text from `<dev-root>/<repo>`, with `<branch>` as its argument, eg `PROP-123-s1-ac2-email-format`. It checks out the local branch, and runs `./scripts/setup-worktree.sh` on the user's yes
 1. Run `git -C <worktree> status --porcelain`. Uncommitted changes → STOP. Report them. NEVER stash, reset or discard them
 
 ## Templates

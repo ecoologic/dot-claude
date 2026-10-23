@@ -81,13 +81,20 @@ Criteria: <count>, all implemented, each with a PR
 Findings: <count not yet marked Applied or Rejected, in story-<story-number>.md and every plan>
 ```
 
-## Step 2: Locate the criterion worktrees
+## Step 2: Locate the criterion worktrees, and ask the permissions
 
 Find each criterion worktree per conventions `### Criterion worktree lookup`, with these batching rules:
 
 1. Run `git -C <dev-root>/<repo> worktree list --porcelain` once per repo, NEVER once per plan. Match every plan's `branch` in that one output
 1. Run `git status --porcelain` once per worktree found. Step 6 reuses it
 1. No entry → record `none` for that plan and repo
+
+Then ask the user once, before Step 3 writes anything. One answer per item:
+1. Step 4: create a context branch and worktree, and run its setup script, per repo with an applied `CONTEXT.md` finding
+1. Step 6: remove each criterion worktree found. Print the paths
+1. Step 8: delete each criterion branch. Print the branches
+
+A yes approves the action only. Steps 4, 6 and 8 still run their own checks, and skip what fails them.
 
 ## Step 3: Set each plan's `pr`
 
@@ -107,6 +114,8 @@ Use the `## Findings` rows Step 1 read, in `story-<story-number>.md` and in ever
 1. Refresh the target doc's `updated`, and keep its `status`
 1. Append the row's mark to its Suggested Change cell, per conventions `## Findings`. Use one Edit, now, in the file that holds the row
 1. A left row stays as it is. It blocks nothing; a later stage reads it, per conventions `## Findings`
+
+The user said no to context worktrees in Step 2 → leave every `CONTEXT.md` row for later.
 
 Per repo with a confirmed `CONTEXT.md` row, before its first Edit there, enter the context worktree, on the context branch `<issue-key>-s<story-number>-context`, per conventions `## Criterion branches`:
 1. A worktree holds the context branch → use it
@@ -130,8 +139,8 @@ Once per criterion worktree, and per context worktree Step 4 created:
 1. Run `git -C <worktree> rev-list --count @{u}..HEAD`. Reuse Step 2's `git status --porcelain` for a criterion worktree. Run it for a context worktree only
 1. The branch is merged, per conventions `## Criterion branches`, and the tree is clean → it is safe, even with no upstream left
 1. Otherwise: uncommitted changes, no upstream, or a count above `0` → do not remove it. Report why, and the exact line to run once it is pushed: `git -C <dev-root>/<repo> worktree remove <worktree>`
-1. Clean and pushed → print the worktree path, then ask the user to confirm the removal. Anything but a yes → keep it, and report the line above
-1. Confirmed → run `git -C <dev-root>/<repo> worktree remove <worktree>`. NEVER `--force`. NEVER delete the branch here; Step 8 does it
+1. Clean and pushed, but the user said no to removal in Step 2 → keep it, and report the line above
+1. Clean, pushed, and approved → run `git -C <dev-root>/<repo> worktree remove <worktree>`. NEVER `--force`. NEVER delete the branch here; Step 8 does it
 
 ## Step 7: Mark the story finished
 
@@ -150,8 +159,8 @@ Once per plan, per repo it touches, check its criterion branch. A failed check �
 1. `git -C <dev-root>/<repo> merge-base --is-ancestor <oid> origin/<default-branch>` succeeds. This proves the work is on the default branch
 
 Then:
-1. Print each branch that passed as `<repo> <branch> <7-char oid>`. Ask the user to confirm once. Anything but a yes → keep them all
-1. Confirmed → run `git -C <dev-root>/<repo> branch -D <branch>` per row. `-D` is safe after the check above; `-d` refuses a squash-merged branch
+1. The user said no to deletion in Step 2 → keep them all
+1. Approved → run `git -C <dev-root>/<repo> branch -D <branch>` per row. `-D` is safe after the check above; `-d` refuses a squash-merged branch
 
 ## Step 9: Summarize
 

@@ -12,6 +12,10 @@ description: MUST use when creating, editing, splitting or reviewing a Claude Co
 1. ALWAYS write directives as ALWAYS/NEVER/MUST plus a short why. The why lets Claude handle edge cases
 1. Put the key rules at the top of `SKILL.md`. Compaction keeps only the first 5,000 tokens of an invoked skill
 1. NEVER commit in `~/.claude`. The user manages its git
+1. ALWAYS ask every permission the file names or implies in ONE ask at the start, before the first write. Why: the run then needs no mid-run yes
+    1. A permission = the user's yes for a side effect: create or remove a worktree, delete a branch, run a script
+    1. The action still runs its own safety checks when it happens, and skips what fails them
+    1. NOT a permission: review gates, decisions, and the final-payload approval of an external write. They stay where the content exists
 
 ## Workflow
 
