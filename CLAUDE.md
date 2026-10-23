@@ -40,6 +40,10 @@
 1. ALWAYS `/wt` before editing code
 1. NEVER push a branch of your own decision
 
+## Security
+
+1. ALWAYS pipe `op item get` through `jq '[.fields[] | {label, type}]'`. For the current 6-digit code, ALWAYS use `op item get <item> --otp`
+
 ## Opus model specific
 
 1. This session is an assessment and you'll be judge on:

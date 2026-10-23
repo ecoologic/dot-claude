@@ -1,5 +1,5 @@
 ---
-description: Close one story after its last chunk - apply its findings upstream, record drift, remove the criterion worktrees
+description: Close one story after its last chunk - apply its findings upstream, record drift, remove the criterion worktrees, delete the merged branches
 argument-hint: "[<story-number>] [details]"
 allowed-tools: [Read, Glob, Grep, Write, Edit, Bash, AskUserQuestion, Skill]
 disable-model-invocation: true
@@ -31,6 +31,7 @@ Close ONE story once every chunk is implemented and has a PR. This command shoul
 - set each plan's `pr`
 - remove each criterion worktree, only on the user's confirmation, and only when nothing would be lost
 - mark the story `finished`, and name the next story from `## Story Order`
+- last, and only when every step before went well: delete each criterion branch whose PR merge commit is on the default branch
 
 ## Rules
 
@@ -38,7 +39,8 @@ Close ONE story once every chunk is implemented and has a PR. This command shoul
 - NEVER apply a finding the user did not confirm
 - NEVER remove a worktree with uncommitted changes or unpushed commits, and NEVER pass `--force`
 - NEVER remove a worktree without the user's confirmation in this run
-- NEVER delete a branch
+- NEVER delete a branch outside Step 8, and NEVER delete one whose PR merge commit is not on the default branch. The branch is the only pointer to unmerged work
+- NEVER delete a context branch or a remote branch
 - NEVER renumber a story, per conventions `## Story numbers`. A story-order finding rewrites `## Story Order` only
 - NEVER remove a `CONTEXT.md` entry, and NEVER rename one without the user's explicit approval, per conventions `## Terminology`
 - NEVER write `epic-progress.md`
@@ -120,7 +122,7 @@ Compare what the story shipped with what `story-<story-number>-design.md` said.
 1. Per plan, per repo, list the changed files: `git diff --name-status <fork-point>..HEAD` in its criterion worktree, with the fork point per conventions `## Criterion branches`. A worktree that is `none` → use the plan's merged PR, `gh pr diff <number> --name-only`. Merge the lists
 1. Compare them with the design's `## File Structure`: a file shipped but not designed, a file designed but not shipped, a file whose role changed
 1. Bring `epic-architecture.md`'s `## Change Inventory` and this story's row of `## Story Mapping` in line with what shipped, with Edit on those two sections only. Per conventions `## Single source of facts`, NEVER copy the design into them
-1. No drift → leave both sections as they are, and say so in Step 7
+1. No drift → leave both sections as they are, and say so in Step 9
 
 ## Step 6: Remove the worktrees
 
@@ -129,12 +131,29 @@ Once per criterion worktree, and per context worktree Step 4 created:
 1. The branch is merged, per conventions `## Criterion branches`, and the tree is clean → it is safe, even with no upstream left
 1. Otherwise: uncommitted changes, no upstream, or a count above `0` → do not remove it. Report why, and the exact line to run once it is pushed: `git -C <dev-root>/<repo> worktree remove <worktree>`
 1. Clean and pushed → print the worktree path, then ask the user to confirm the removal. Anything but a yes → keep it, and report the line above
-1. Confirmed → run `git -C <dev-root>/<repo> worktree remove <worktree>`. NEVER `--force`. NEVER delete the branch
+1. Confirmed → run `git -C <dev-root>/<repo> worktree remove <worktree>`. NEVER `--force`. NEVER delete the branch here; Step 8 does it
 
 ## Step 7: Mark the story finished
 
 1. Set `story-<story-number>.md`'s `status` to `finished`, and refresh `updated`, per conventions `## Document header`
 1. Name the next story per `~/.claude/commands/a-templates/epic-progress.md`'s `## Row shape` rule 2
+
+## Step 8: Delete the merged branches
+
+Run only when Steps 1–7 finished with no stop and no error. Otherwise skip this step, and give the reason in Step 9.
+
+Once per plan, per repo it touches, check its criterion branch. A failed check → keep the branch, and record why:
+1. Step 6 removed its worktree, or found `none`. Git cannot delete a checked-out branch
+1. `git -C <dev-root>/<repo> show-ref --verify --quiet refs/heads/<branch>` succeeds. No local branch → nothing to delete
+1. Step 3's output holds a `MERGED` PR for it. Run `gh pr view <number> --json mergeCommit -q .mergeCommit.oid` from `<dev-root>/<repo>`
+1. Run `git -C <dev-root>/<repo> fetch origin <default-branch>`, once per repo
+1. `git -C <dev-root>/<repo> merge-base --is-ancestor <oid> origin/<default-branch>` succeeds. This proves the work is on the default branch
+
+Then:
+1. Print each branch that passed as `<repo> <branch> <7-char oid>`. Ask the user to confirm once. Anything but a yes → keep them all
+1. Confirmed → run `git -C <dev-root>/<repo> branch -D <branch>` per row. `-D` is safe after the check above; `-d` refuses a squash-merged branch
+
+## Step 9: Summarize
 
 Summarize:
 1. each plan's `pr`
@@ -142,7 +161,8 @@ Summarize:
 3. `CONTEXT.md` commits, as `<repo> <branch> <7-char sha> <subject>`, and whether they still need a push: `/draft-pr` from that worktree
 4. the drift: files shipped but not designed, designed but not shipped, changed role
 5. each worktree: removed, or kept with its reason and its `git worktree remove` line
-6. the next story, and the command to type: `/clear`, `/a-story <n>`. None left → the epic is complete
+6. each criterion branch: deleted with its merge oid, or kept with its reason
+7. the next story, and the command to type: `/clear`, `/a-story <n>`. None left → the epic is complete
 
 Then stop. NEVER start the next story, and NEVER offer to.
 
@@ -155,7 +175,8 @@ Then stop. NEVER start the next story, and NEVER offer to.
 - [ ] every rejected finding is marked `Rejected on <YYYY-MM-DD>: <reason>`
 - [ ] `CONTEXT.md` changes are committed on the context branch; nothing was pushed, and no hook was skipped
 - [ ] only `## Change Inventory` and this story's `## Story Mapping` row changed for drift in `epic-architecture.md`
-- [ ] no worktree was removed with uncommitted changes, unpushed commits, or without the user's confirmation; no `--force` was used, and no branch was deleted
+- [ ] no worktree was removed with uncommitted changes, unpushed commits, or without the user's confirmation; no `--force` was used
+- [ ] branches were deleted only in Step 8, after Steps 1–7 went well and the user confirmed; each had its PR merge commit on `origin/<default-branch>`; no context or remote branch was deleted
 - [ ] `story-<story-number>.md` reads `status: finished`, and only its header and its `## Findings` cells changed; in each plan, only the `pr` header and `## Findings` cells changed
 - [ ] the next story was named from `## Story Order`, never by incrementing the number
 - [ ] `epic-progress.md` did not change
@@ -170,4 +191,5 @@ When stopping due to a missing, unreadable, or malformed input:
 - **A criterion has no plan, its plan is not implemented, or its branch has no PR** — print the criterion and its status, name the command that must run first, and stop
 - **A worktree has uncommitted changes** — print `git status --porcelain`, and stop. NEVER stash, reset or discard
 - **A finding names a section its target doc does not have** — report it, and leave the row as it is. NEVER invent the section
-- **`git worktree remove` fails** — report the command and its output, keep the worktree, and carry on to Step 7
+- **`git worktree remove` fails** — report the command and its output, keep the worktree, and carry on to Step 7. Step 8 then skips that worktree's branch
+- **`git branch -D` fails** — report the command and its output, keep the branch, and carry on to Step 9

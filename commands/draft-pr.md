@@ -31,7 +31,11 @@ REPO="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
 4. `.github/PULL_REQUEST_TEMPLATE.md` is missing → STOP
 5. `BASE_BRANCH`: the value after `--base` in `$ARGUMENTS`, else `DEFAULT_BRANCH`. `git rev-parse --verify "origin/$BASE_BRANCH"` fails → STOP
 6. `BASE_BRANCH` is not `DEFAULT_BRANCH` and `gh pr list --head "$BASE_BRANCH" --state merged --json number` prints a PR → STOP. The branch needs a rebase onto `DEFAULT_BRANCH`
-7. `ISSUE_KEY`: the part of `BRANCH` before its first `/`, when it matches `^[A-Z][A-Z0-9]+-[0-9]+$`. Else none
+7. `ISSUE_KEY`: the key at the start of `BRANCH`, eg `PROP-5335-foo`, `PROP-5335/foo`, `prop-5335_foo` all give `PROP-5335`. Empty output → the one issue key the user named for this work in the conversation. Else none
+
+```bash
+echo "$BRANCH" | grep -oiE '^[A-Z][A-Z0-9]+-[0-9]+([/_-]|$)' | grep -oiE '^[A-Z][A-Z0-9]+-[0-9]+' | tr a-z A-Z
+```
 8. `gh pr view --json url -q .url` prints a URL → record `PR_URL`, UPDATE mode. Else CREATE mode
 
 ### 2. Push
@@ -73,8 +77,10 @@ Sources: the branch name, `git log --oneline "origin/$BASE_BRANCH..HEAD"` and th
     1. A behaviour change states the before and the after
     1. NEVER describe a state, or what stays the same. A reader MUST learn what this PR does
     1. A sub-item explains WHY, only when needed
-4. NEVER repeat the title. NEVER name files or symbols
-5. The TLDR replaces the empty `-` stub under the description header. No stub → it goes after the description's comments and ticket line
+4. Minor changes: NEVER in the title or the TLDR, unless they are the PR's main focus. They hide the important changes
+    1. Examples: logging, error handling, validation, types, refactoring, naming
+5. NEVER repeat the title. NEVER name files or symbols
+6. The TLDR replaces the empty `-` stub under the description header. No stub → it goes after the description's comments and ticket line
 
 ### 5. APIs and Migrations
 
@@ -122,7 +128,7 @@ Steps 4 to 6 write ONLY inside the description and design sections. Elsewhere, f
 
 1. Obey the template's instruction comments
 2. NEVER delete a section, comment, legend or footer
-3. `ISSUE_KEY` set and the ticket slot empty → fill it. The slot is the line after a comment that shows a ticket URL, else the empty `-` item under the tickets header. Write the URL in the format the template shows, else the bare `ISSUE_KEY`
+3. `ISSUE_KEY` set and the ticket slot empty → fill it. The slot is the first blank line after a comment that shows a ticket URL, else the empty `-` item under the tickets header. Write `[ISSUE_KEY](URL)`, with the URL of the template example and its key replaced, else the bare `ISSUE_KEY`. NEVER edit the comment itself
 4. NEVER touch other tickets, documentation links, screenshots or testing prose. These belong to the author
 5. Mark EVERY checklist item, spelt as the template legend shows (eg `[X]`). Relevant: the change needs it, eg a new env var needs `.env.template` and 1Password. Judge relevance from the diff, never from the change type (bug fix, feature)
 
