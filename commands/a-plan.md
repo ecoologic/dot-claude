@@ -181,7 +181,7 @@ Then:
 1. verification checks with no command found, as risks
 1. anything the design left `TODO` that a criterion needs
 
-Present the plan for one round of revision. Set `status: approved` when the user approves it, per conventions `## Document header`. Then name the next command: `/a-implement <story-number> <lead>`. Then stop. NEVER start the implementation, and NEVER offer to.
+Present the plan for one round of revision. Set `status: approved` when the user approves it, per conventions `## Document header`. Then go to Step 7. Its report names the next command. NEVER start the implementation, and NEVER offer to.
 
 ## Critic checks
 
@@ -202,6 +202,15 @@ The critic reads the design, every plan of the story, and the code source around
 | 11 | The chunk is likely over 1000 LOC, or a member shares no file or contract with the others, per conventions `## Chunks`. Exempt: a chunk of one, and a chunk that holds every criterion of a story of at most 1000 LOC | Plan fix: drop a member other than the lead |
 
 Each proposal returns: the check number, the affected criteria, the problem, the proposed change, and its kind. At most 60 words each, per conventions `## Size caps`.
+
+## Step 7: Update the epic progress
+
+Run this step last, whenever this run wrote a doc header.
+
+1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Print its report after this command's own
+
+Then stop.
 
 ## Success Criteria
 

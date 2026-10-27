@@ -23,7 +23,7 @@ disable-model-invocation: true
 
 ## Skills
 
-Global and plugin skills used in this command, per conventions `## Skills`: `ask-user-question` for every question asked to the user, `grill-me` in Step 3 and Step 8, `posthog-feature-flags` in Step 3 only when the story needs a rollout flag, `engineering:testing-strategy` in Step 7.
+Global and plugin skills used in this command, per conventions `## Skills`: `ask-user-question` for every question asked to the user, `grill-me` in Step 3 and Step 8, `posthog-feature-flags` in Step 3 only when the story needs a rollout flag.
 
 Discover and invoke repo and package skills per conventions `## Skills` lookup rule: file structure, reuse, test lines and contracts each draw on whichever matching skill exists. NEVER hard-code a repo skill's name.
 
@@ -64,6 +64,7 @@ Agree ONE story's design with the user, then record it. This command should:
 - Asked to change an existing interface beyond this story's scope → explain the consequence and ask for confirmation first
 - Express the design in the document, not in chat
 - Write `story-<story-number>-design.md` per conventions `## Write as you go`: create it from the template on first write, Edit each section the moment it settles, and check it against the template only in the final step
+- Mark every section not settled yet with one `Pending: <what>` line, `<what>` naming what the section still needs. The Edit that settles the section replaces that line
 - Set `status` to `approved` only on the user's final "design is ready" approval, per conventions `## Document header`
 
 ## Step 1: Resolve required inputs
@@ -102,7 +103,7 @@ UI references: <list or none>
 Existing design: <yes, revising | no, new>
 ```
 
-`story-<story-number>-design.md` does not exist → Write it now from `~/.claude/commands/a-templates/story-design.md`'s `## Shape`, per conventions `## Write as you go`: the header with `status: draft`, the title, and every H2 heading, empty otherwise.
+`story-<story-number>-design.md` does not exist → Write it now from `~/.claude/commands/a-templates/story-design.md`'s `## Shape`, per conventions `## Write as you go`: the header with `status: draft`, the title, and every H2 heading, each with one `Pending: <what>` line, per Rules above.
 
 ## Step 2: Ground the design in the codebase
 
@@ -198,7 +199,7 @@ The two diagrams show different things. NEVER let one repeat the other:
 Describe the story's expected results as test lines. This is how the user and the implementer agree what the system does, before any code exists.
 
 1. Dispatch one subagent. Pass it only the design text it needs, the acceptance criteria, and the repo's own testing conventions
-1. Embed the `engineering:testing-strategy` skill's text, plus any matching repo skill found per conventions `## Skills`, in that subagent's prompt
+1. Embed any matching repo skill found per conventions `## Skills` in that subagent's prompt
 1. One spec line per acceptance criterion at minimum, in the repo's existing test format
 
 Edit `## Happy Path Automated Tests` now.
@@ -240,7 +241,7 @@ Append each finding to `story-<story-number>.md`'s `## Findings` section instead
 
 ## Step 11: Finalize `story-<story-number>-design.md`
 
-Read `~/.claude/commands/a-templates/story-design.md`'s `## Shape` and check `story-<story-number>-design.md` against it. Edit in only the sections still missing; every other section was already written as it settled, per conventions `## Write as you go`.
+Read `~/.claude/commands/a-templates/story-design.md`'s `## Shape` and check `story-<story-number>-design.md` against it. Edit in only the sections still missing. A section the story has nothing for → remove it, `Pending:` line included, per the template's omit rule. Every other section was already written as it settled, per conventions `## Write as you go`.
 
 Summarize for the user:
 1. the design document path
@@ -251,10 +252,20 @@ Summarize for the user:
 6. the assumption ledger: rows verified from code, rows the user resolved, rows invalidated
 7. findings appended to `story-<story-number>.md`
 8. work still TODO in the design
+9. every `Pending:` line still in the design
 
-Then stop. The next step is to finalize the design, not to plan the work and not to implement it. NEVER offer to proceed to `/a-plan`. The user says when the design is ready.
+Then go to Step 12. The next step is to finalize the design, not to plan the work and not to implement it. NEVER offer to proceed to `/a-plan`. The user says when the design is ready.
 
-The user's final "design is ready" approval → Edit the header's `status` line to `approved`, per conventions `## Document header`. Any other response leaves `status` unchanged for the next revision.
+The user's final "design is ready" approval → Edit the header's `status` line to `approved`, per conventions `## Document header`, then run Step 12 again. Any other response leaves `status` unchanged for the next revision.
+
+## Step 12: Update the epic progress
+
+Run this step last, whenever this run wrote a doc header.
+
+1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Print its report after this command's own
+
+Then stop.
 
 ## Success Criteria
 
@@ -272,6 +283,7 @@ The user's final "design is ready" approval → Edit the header's `status` line 
 - [ ] any incongruity against `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` was appended to `story-<story-number>.md`'s `## Findings`, never applied directly
 - [ ] no section of `story-<story-number>.md` other than `## Findings` changed
 - [ ] every speculation in the document is marked `TODO`
+- [ ] every section not settled yet carries one `Pending: <what>` line; no settled section does
 - [ ] no implementation steps, task packets, waves, or model and effort tables appear in the document
 - [ ] the user was asked to review, and no offer to proceed to `/a-plan` was made
 - [ ] `status` was set to `approved` only on the user's final "design is ready" approval

@@ -33,7 +33,7 @@ Implement ONE chunk of acceptance criteria exactly as its approved plan says, th
 - settle every assumption it coins, and cite by ID the rows it inherits
 - record any incongruity against `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` as a finding
 - mark the plan `implemented`, with its PR number
-- name the next `a-` command
+- name the next `a-` command, through `a-check`
 
 ## Rules
 
@@ -46,7 +46,7 @@ Implement ONE chunk of acceptance criteria exactly as its approved plan says, th
 - Run only the plan's `## Verification` rows, see Step 5
 - NEVER create a second worktree for a criterion, see Step 2
 - NEVER read or write `story-<story-number>.md` or `story-<story-number>-design.md`. The plan carries everything this command needs
-- NEVER write `epic.md`, `epic-architecture.md`, `epic-progress.md`, or a repo's `CONTEXT.md`; append the finding to the plan's `## Findings` instead, per conventions `## Findings`
+- NEVER write `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md`; append the finding to the plan's `## Findings` instead, per conventions `## Findings`
 - NEVER apply a finding yourself; `/a-finish` applies them
 - NEVER auto-chain into the next criterion, and NEVER offer to
 - Prefer existing code patterns, file placement conventions, and interfaces over inventing new ones
@@ -161,7 +161,7 @@ Per conventions `## Document header`, one Edit per key of the plan's header:
 1. `status` → `implemented`
 1. `updated` → now
 
-`/a-cont` reads this header to tick the criterion's `a-implement` row. NEVER write `epic-progress.md` here.
+Step 11 reads this header, through `a-check`, to tick the criterion's `a-implement` row.
 
 ## Step 10: Present to user
 
@@ -176,12 +176,16 @@ Summarize:
 8. blockers or risks
 9. whether another chunk is unblocked
 
-Then name the next command, the first match:
-1. A ready plan, per conventions `## Criterion branches` → `/a-implement <story-number> <lead>` for each, one session each
-1. A criterion of the story has no plan, per conventions `### Plan lookup` → `/clear`, then `/a-plan <story-number>` from the main repo root
-1. Every plan's `status` starts with `implemented` → `/clear`, then `/a-finish <story-number>` from the main repo root
+Then go to Step 11. Its report names the next command. NEVER start the next chunk, and NEVER offer to.
 
-Then stop. NEVER start the next chunk, and NEVER offer to.
+## Step 11: Update the epic progress
+
+Run this step last, whenever this run wrote a doc header.
+
+1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Print its report after this command's own
+
+Then stop.
 
 ## Success Criteria
 
@@ -197,7 +201,7 @@ Then stop. NEVER start the next chunk, and NEVER offer to.
 - [ ] every assumption this run coined is `verified`, `resolved`, or `invalidated`; none is left `open` or `cascaded`
 - [ ] any incongruity against `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` was appended to the plan's `## Findings`, never applied directly
 - [ ] `status: implemented` is set only after every step ticked, validation passed, and every commit landed, with `pr` set
-- [ ] `epic-progress.md` did not change
+- [ ] `epic-progress.md` changed only through `a-check`
 - [ ] the next `a-` command was named, and no offer to start the next chunk was made
 
 ## Error Handling

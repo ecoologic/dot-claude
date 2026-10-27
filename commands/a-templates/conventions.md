@@ -17,7 +17,7 @@ Every `a-*` command reads this file as its own step 1 and follows it. A command 
     └── checkout-flow/                        # epic slug
         ├── epic-architecture.md              # /a-architecture
         ├── epic-personas.md                  # /a-epic
-        ├── epic-progress.md                  # the whole epic's state, /a-cont
+        ├── epic-progress.md                  # the whole epic's state, /a-check
         ├── epic-requirements.md              # /a-epic Step 0, from the raw idea
         ├── epic-stretch-goals.md             # /a-epic
         ├── epic.md                           # /a-epic
@@ -60,7 +60,7 @@ git rev-parse --path-format=absolute --git-dir --git-common-dir   # not --show-t
 1. A planning stage started inside a worktree stops and says so. It is a worktree when the two lines of the `## Path resolution` command differ
 
 1. A planning stage on a branch other than the default one prints a one-line warning and carries on. The default branch is `git symbolic-ref --short refs/remotes/origin/HEAD` without its `origin/` prefix
-1. `/wt` makes each criterion worktree from `story-N-ac-M.md`'s `branch` header, per `## Criterion branches`, for `a-implement` onwards. `a-cont`, `a-edit` and `a-plan` run from either place
+1. `/wt` makes each criterion worktree from `story-N-ac-M.md`'s `branch` header, per `## Criterion branches`, for `a-implement` onwards. `a-check`, `a-edit` and `a-plan` run from either place
 
 ## Selector resolution
 
@@ -297,8 +297,6 @@ Global and plugin skills, per stage:
 | `grill-me` | `a-architecture` user gate; `a-design` design agreement and four-axis review |
 | `diagrams` | Every mermaid diagram |
 | `posthog-feature-flags` | `a-design`, only when the story needs a rollout flag |
-| `engineering:architecture` | `a-architecture` decision records |
-| `engineering:testing-strategy` | `a-design` happy-path test lines |
 | `run` | `a-implement`, to start the app for the `Browser` verification row |
 | `claude-in-chrome` | `a-implement`, to drive the `Browser` verification row |
 

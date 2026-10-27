@@ -1,11 +1,11 @@
 ---
-description: "Template: epic-progress.md, the epic-wide state file seeded and driven by /a-cont"
+description: "Template: epic-progress.md, the epic-wide state file seeded and ticked by /a-check"
 disable-model-invocation: true
 ---
 
 # Progress file template
 
-`epic-progress.md` lives at `$EPIC_DIR/epic-progress.md`, beside `epic.md` and `epic-architecture.md`. `/a-cont` is the only writer.
+`epic-progress.md` lives at `$EPIC_DIR/epic-progress.md`, beside `epic.md` and `epic-architecture.md`. `/a-check` is the only writer. Every stage follows it as its last step.
 
 ## Shape
 
@@ -34,7 +34,7 @@ Repos: <repo>, <repo>, ...
 
 ## Findings
 
-<empty, or what /a-cont found this run, one line per finding, newest last>
+<empty, or what /a-check found this run, one line per finding, newest last>
 ````
 
 ## Header fields
@@ -50,7 +50,7 @@ Repos: <repo>, <repo>, ...
 | Column | Content |
 | --- | --- |
 | Done | `[x]` only when Status is `approved`, else `[ ]`. An `a-story` row ticks on `approved` or `finished`; an `a-finish` row only on `finished`. An `a-plan <n>` row ticks when its plan is `approved` or starts with `implemented`, never while its Artefact is `-`; an `a-plan <n>` row of the earlier shape, Artefact `story-N-ac-*.md`, ticks when every plan of the story does; a legacy `a-plan <n-m>` row ticks on its one plan's `approved` or any status starting `implemented`; an `a-implement` row, and a legacy `a-check` row, on any status starting `implemented`. One exception: the seeded `a-epic` row, per `## Legacy matrix` |
-| Stage | The command and its selector, exactly as `/a-cont` prints it: `a-epic`, `a-architecture`, `a-story 3`, `a-design 3`, `a-plan 3`, `a-implement 3-1`, `a-finish 3`. An older matrix may also hold a legacy `a-check 3-1` |
+| Stage | The command and its selector, exactly as `/a-check` prints it: `a-epic`, `a-architecture`, `a-story 3`, `a-design 3`, `a-plan 3`, `a-implement 3-1`, `a-finish 3`. An older matrix may also hold a legacy `a-check 3-1`: the retired code-review stage, history only, never `/a-check` |
 | Artefact | The doc's file name under `$EPIC_DIR`. An `a-plan <n>` row names its chunk's `story-N-ac-<lead>.md`, or `-` until that plan exists; the earlier shape names `story-N-ac-*.md`, every plan of the story. An `a-implement` row, or a legacy `a-check` row, names its chunk's `story-N-ac-<lead>.md`. An `a-finish` row names its `story-N.md` |
 | Status | Copied from the artefact's `status` header. A headerless artefact: `legacy`. An `a-plan <n>` row of the earlier shape: the status of its least advanced plan, in the order `draft`, `approved`, `implemented` |
 | Updated | Copied from the artefact's `updated` header, or `-`. An `a-plan <n>` row of the earlier shape: the latest `updated` across its plans |
@@ -71,22 +71,22 @@ The matrix follows `## Story Order`, never the number sequence: story 3 above ru
 ## Mutability
 
 1. Stage and Artefact are set once. NEVER edit, move, or remove a row. Everything above the pending rows is the epic's history, in the order it actually happened
-1. A set Artefact changes in two cases only, once each, on the next `/a-cont` run:
+1. A set Artefact changes in two cases only, once each, on the next `/a-check` run:
     1. An `a-plan <n>` row whose Artefact is `-` takes the story's plan that no other row names, once it exists
     1. An `a-implement` row, or a legacy `a-check` row, whose Artefact is `-`, `commit <sha>`, or a `story-N-ac-M.md` missing from disk takes the plan of its criterion, per conventions `### Plan lookup`, once one exists
-1. Status, Updated and Branch refresh from the artefact's header on every `/a-cont` run. Done follows Status
+1. Status, Updated and Branch refresh from the artefact's header on every `/a-check` run. Done follows Status
 1. NEVER untick a row. A revised `approved` doc keeps `status: approved`, per conventions `## Document header`
-1. The single trailing unticked `a-story` row is the only provisional row. `## Story Order` changed while it sat unticked → replace its Stage and Artefact with the new next story, on the next `/a-cont` run
+1. The single trailing unticked `a-story` row is the only provisional row. `## Story Order` changed while it sat unticked → replace its Stage and Artefact with the new next story, on the next `/a-check` run
 1. Every other row is appended, never reordered, never removed
 
 ## Legacy matrix
 
-An `epic-progress.md` without the header, or with the old `# | Stage | Selector | Evidence | Status` columns, is legacy. `/a-cont` rewrites it into this shape on its next write, once:
+An `epic-progress.md` without the header, or with the old `# | Stage | Selector | Evidence | Status` columns, is legacy. `/a-check` rewrites it into this shape on its next write, once:
 
 1. Stage = the old Stage plus the old Selector's numbers (`a-story` + `story 1` → `a-story 1`)
 1. Artefact = the file the old Evidence names, else the path the stage's command writes
 1. Done = the old tick, kept as it was. Status and Updated come from the artefact's header; `legacy` and `-` when it exists without one; `-` and `-` when it does not exist
-1. Drop the old `#`, Selector and Evidence columns. Seed a missing `a-epic` row at the top, ticked when `epic.md` exists without a header: `/a-cont` only runs once `epic.md` exists, and it never runs `a-epic`
+1. Drop the old `#`, Selector and Evidence columns. Seed a missing `a-epic` row at the top, ticked when `epic.md` exists without a header: `/a-check` only runs once `epic.md` exists
 1. Keep `## Blocked` as it is. Move any other section outside this shape into `## Findings`, one line each
 1. Record the migration as one line in `## Findings`
 
@@ -96,4 +96,4 @@ An `epic-progress.md` without the header, or with the old `# | Stage | Selector 
 2. Every stage records the command's own report, never its prose
 3. One row per stage per selector, in execution order. One exception: a story has one `a-plan <n>` row per chunk
 4. `## Blocked` is empty while the run is healthy. A gate writes the stage, the exact failure, and the decision the user must make
-5. `$PLANNING_ROOT` is a git repository; the user commits `epic-progress.md` by hand, never `/a-cont`
+5. `$PLANNING_ROOT` is a git repository; the user commits `epic-progress.md` by hand, never `/a-check`

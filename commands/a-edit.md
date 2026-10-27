@@ -19,7 +19,7 @@ disable-model-invocation: false
 | **Conditional In** | codebase | Read only when the owner command is code-informed, and only around the guidance |
 | **Conditional In/Out** | `<repo>/CONTEXT.md` | Update only when the owner command itself is allowed to write it |
 
-This command is not a pipeline stage. It NEVER appears in `epic-progress.md`, and it NEVER writes `epic-progress.md`; `/a-cont` is that file's only writer.
+This command is not a pipeline stage. It NEVER appears in `epic-progress.md`. It writes that file only in Step 8, through `a-check`, the file's only writer.
 
 ## Supported Targets
 
@@ -58,7 +58,7 @@ This command should:
 - NEVER regenerate the artifact from scratch unless the current one is unusable
 - NEVER bypass the owner contract; read its sections first, per Step 2
 - NEVER write application code, create commits, or write files outside `$EPIC_DIR` and whatever the owner command is itself allowed to write
-- NEVER write `epic-progress.md`
+- NEVER write `epic-progress.md` outside Step 8
 - NEVER write a file the owner command is forbidden to write. Revising `story-<story-number>.md` or `story-<story-number>-design.md` carries the same ban on `epic.md`, `epic-architecture.md`, and a repo's `CONTEXT.md`; record the change in `story-<story-number>.md`'s `## Findings` instead, per conventions `## Findings`
 - NEVER edit any section of `story-<story-number>.md` except `## Findings` while revising `story-<story-number>-design.md` or `story-<story-number>-ac-<criterion-number>.md`
 - NEVER edit `story-<story-number>-design.md` while revising `story-<story-number>-ac-<criterion-number>.md`; a design gap is revised with `/a-edit design <story-number>` first, then the plan is revised against it
@@ -163,7 +163,7 @@ Report what this revision just made stale. Do not rewrite any of it in this run.
 | `story-N-ac-M.md` | that chunk's `/a-implement` run, and that story's `a-finish` |
 
 Also report, every run:
-1. the artifact's row in `epic-progress.md` now lags the doc header; `/a-cont` refreshes its Status and Updated on its next run
+1. the artifact's row in `epic-progress.md`; Step 8 refreshes its Status and Updated
 1. every assumption row this revision re-statused, and where it now has to be settled
 1. whether the owner command's success criteria still hold for the revised artifact
 
@@ -187,17 +187,26 @@ Affected artifacts / suggested reruns:
 
 Ask the user to review the revision before advancing the pipeline again.
 
+## Step 8: Update the epic progress
+
+Run this step last, whenever this run wrote a doc header.
+
+1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Print its report after this command's own
+
+Then stop.
+
 ## Success Criteria
 
 - [ ] the target resolved to a supported artifact type whose owner command file exists
 - [ ] `conventions.md`, and the owner command's Pipeline I/O, `## Success Criteria` and touched sections, were read before the artifact was revised
 - [ ] the owner command's required inputs and followed references were reloaded, or the run stopped with an exact path
 - [ ] the guidance was addressed without broad regeneration
-- [ ] no file the owner command is forbidden to write was written, and `epic-progress.md` was not touched
+- [ ] no file the owner command is forbidden to write was written, and `epic-progress.md` changed only through `a-check`
 - [ ] no story number changed; any sequencing change landed in `epic.md`'s `## Story Order` or in `## Findings`
 - [ ] every assumption row the revision disturbed was re-statused, never dropped; a `story`, `design` or `plan` revision left none `open` or `cascaded`
 - [ ] canonical blocks kept one clause per line
-- [ ] downstream impact and stale `epic-progress.md` evidence were reported explicitly
+- [ ] downstream impact was reported explicitly
 - [ ] the user was asked to review before the pipeline advanced
 
 ## Error Handling

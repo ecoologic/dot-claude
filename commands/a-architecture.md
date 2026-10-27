@@ -51,7 +51,7 @@ For every inconsistency:
 
 ## Skills
 
-Discover and invoke project skills per conventions `## Skills`; it also names the global skills for this stage: `grill-me` at the review gate, `engineering:architecture` for Step 7's decision records, `diagrams` for every mermaid diagram, and `ask-user-question` for every `AskUserQuestion` call. A repo or package skill about naming or pattern validation applies when reconciling terminology.
+Discover and invoke project skills per conventions `## Skills`; it also names the global skills for this stage: `grill-me` at the review gate, `diagrams` for every mermaid diagram, and `ask-user-question` for every `AskUserQuestion` call. A repo or package skill about naming or pattern validation applies when reconciling terminology.
 
 ## Rules
 
@@ -259,8 +259,6 @@ Ground decisions in:
 2. current system structure
 3. project conventions already present in the codebase
 
-Invoke the `engineering:architecture` skill via `Skill` when drafting each decision record.
-
 If a decision has meaningful tradeoffs, present options with pros and cons; resolve them with the user at the review gate.
 
 Edit `## Technical Decisions` and `## Reuse and Extraction Plan` now.
@@ -352,6 +350,15 @@ Summarize:
 - the assumption ledger: rows verified, invalidated, resolved, and cascaded, with the story each cascade lands in
 
 Invite final feedback or corrections before moving to `/a-story`. Do not use this step as the primary discussion gate for conflicts or tradeoffs; that already happened at the review gate.
+
+## Step 12: Update the epic progress
+
+Run this step last, whenever this run wrote a doc header.
+
+1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Print its report after this command's own
+
+Then stop.
 
 ## Success Criteria
 

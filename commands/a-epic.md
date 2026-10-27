@@ -1,7 +1,7 @@
 ---
 description: Break down an idea into personas and actionable user stories
 argument-hint: "<epic-slug> [details]"
-allowed-tools: [Read, Write, Edit, AskUserQuestion, Skill, Bash(git rev-parse:*), Bash(date:*), Bash(git symbolic-ref:*), Bash(git branch:*)]
+allowed-tools: [Read, Glob, Grep, Write, Edit, AskUserQuestion, Skill, Bash(git rev-parse:*), Bash(date:*), Bash(git symbolic-ref:*), Bash(git branch:*)]
 disable-model-invocation: true
 ---
 
@@ -235,6 +235,15 @@ Tell the user that the main review path is `epic.md` plus `epic-personas.md`, an
 Invite final feedback on the generated artifacts before moving to `/a-architecture`. Skill: `ask-user-question`. Do not use this step as the primary scope discussion gate.
 
 On the user's approval, Edit `epic.md`'s header to `status: approved`, per conventions `## Write as you go`. `epic-personas.md` and `epic-stretch-goals.md` carry no `status` key, per conventions `## Document header`.
+
+## Step 9: Update the epic progress
+
+Run this step last, whenever this run wrote a doc header.
+
+1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Print its report after this command's own
+
+Then stop.
 
 ## Success Criteria
 

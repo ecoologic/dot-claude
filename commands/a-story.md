@@ -167,6 +167,15 @@ Ask the user to review the completed story artifact before moving to `/a-design`
 
 On approval, Edit the header's `status` to `approved`, per conventions `## Document header`.
 
+## Step 6: Update the epic progress
+
+Run this step last, whenever this run wrote a doc header.
+
+1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Print its report after this command's own
+
+Then stop.
+
 ## Success Criteria
 
 - [ ] `story-<story-number>.md` exists, built from `a-templates/story.md`'s `## Shape`

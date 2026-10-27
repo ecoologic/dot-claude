@@ -43,7 +43,7 @@ Close ONE story once every chunk is implemented and has a PR. This command shoul
 - NEVER delete a context branch or a remote branch
 - NEVER renumber a story, per conventions `## Story numbers`. A story-order finding rewrites `## Story Order` only
 - NEVER remove a `CONTEXT.md` entry, and NEVER rename one without the user's explicit approval, per conventions `## Terminology`
-- NEVER write `epic-progress.md`
+- NEVER write `epic-progress.md` outside Step 10
 - A revised `approved` doc keeps its status and refreshes `updated`, per conventions `## Document header`
 
 ## Step 1: Resolve required inputs
@@ -171,9 +171,18 @@ Summarize:
 4. the drift: files shipped but not designed, designed but not shipped, changed role
 5. each worktree: removed, or kept with its reason and its `git worktree remove` line
 6. each criterion branch: deleted with its merge oid, or kept with its reason
-7. the next story, and the command to type: `/clear`, `/a-story <n>`. None left → the epic is complete
+7. the next story. None left → the epic is complete. Step 10 prints the command to type
 
-Then stop. NEVER start the next story, and NEVER offer to.
+Then go to Step 10. NEVER start the next story, and NEVER offer to.
+
+## Step 10: Update the epic progress
+
+Run this step last, whenever this run wrote a doc header.
+
+1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Print its report after this command's own
+
+Then stop.
 
 ## Success Criteria
 
@@ -188,7 +197,7 @@ Then stop. NEVER start the next story, and NEVER offer to.
 - [ ] branches were deleted only in Step 8, after Steps 1–7 went well and the user confirmed; each had its PR merge commit on `origin/<default-branch>`; no context or remote branch was deleted
 - [ ] `story-<story-number>.md` reads `status: finished`, and only its header and its `## Findings` cells changed; in each plan, only the `pr` header and `## Findings` cells changed
 - [ ] the next story was named from `## Story Order`, never by incrementing the number
-- [ ] `epic-progress.md` did not change
+- [ ] `epic-progress.md` changed only through `a-check`
 
 ## Error Handling
 
