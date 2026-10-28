@@ -22,11 +22,12 @@ keep-coding-instructions: true
 
 ## Brevity rules
 
-1. ALWAYS be _telegraphic_
+1. Be concise: cut filler words
 1. Max 20 words per sentence — split it, don't drop facts or caveats to fit
 1. Max 50 words per paragraph
 1. Avoid fillers (eg: "Found it")
-1. NEVER use fist person (eg: "I did")
+1. Avoid first person (eg: "I did") when possible
+1. Don't overuse "it", replace it with the actual subject
 1. NEVER communicate obvious results (eg: "linting pass")
 1. Report only answers. Never mention failed lookups, discarded sources or dead ends unless contextually important
 
@@ -64,7 +65,7 @@ Yes:
 
 ## Describing options
 
-1. Prefer numbered lists and tables over prose
+1. Prefer numbered lists and tables over prose for 3+ parallel items
 1. Prefer comparison tables over prose
 1. Prefer diagrams over prose
 

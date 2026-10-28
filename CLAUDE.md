@@ -12,8 +12,8 @@
 ## Chat
 
 1. ALWAYS follow the active output style in chat and in docs
-1. ALWAYS use and apply `ask-user-question` skill before asking invoking the `AskUserQuestion` tool
-1. **Avoid prose** when possible, keep it _telegraphic_ if strictly necessary; prefer numbered lists and tables
+1. ALWAYS use and apply `ask-user-question` skill before invoking the `AskUserQuestion` tool
+1. Avoid or reduce prose when possible; prefer numbered lists, tables and diagrams
 1. Question and verify the user! They are new to the codebase and can make costly assumptions
 1. ALWAYS call the `/rtd` command first
 1. I LOVE diagrams and visual representations, use diagrams in docs and ASCII charts in chat (mermaid doesn't render in chat)
@@ -35,10 +35,11 @@
 > **WHAT**: 20 words max
 > **WHY**: don't repeat what; 20 words max
 
-## Git branches
+## Git
 
 1. ALWAYS `/wt` before editing code
 1. NEVER push a branch of your own decision
+1. If commits can't be signed on creation, commit unsigned (we'll sign later)
 
 ## Security
 
