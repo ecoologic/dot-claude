@@ -100,7 +100,7 @@ metadata:
 1. Every command's resolve step overwrites this file with its own resolved selector, before the command finishes. NEVER append, NEVER add prose, history or decisions: those live in the planning docs
 1. A command NEVER restates this write as a step or a `## Success Criteria` item. It names only a value it adds, eg `Criterion: none`
 1. The memory directory's `MEMORY.md` carries one pointer line to this file. Add it when it is missing; NEVER duplicate it
-1. `a-finish` is the last command that needs a selector. Commands outside the flow, eg `/draft-pr`, key on the current git branch instead
+1. `a-finish` is the last command that needs a selector. Commands outside the flow, eg `/pr-draft`, key on the current git branch instead
 
 ## Criterion branches
 
@@ -113,7 +113,7 @@ One chunk, per `## Chunks`: one branch, one worktree and one PR per touched repo
 1. Base: no parent, or every parent merged → `origin/<default-branch>`, the default branch per `## Where a command runs`. Exactly one unmerged parent that exists locally → that parent branch. More than one unmerged parent → STOP, and name the parents to merge first
 1. Stacked: after `git fetch origin <default-branch>`, the parent branch exists locally, and `M=$(git merge-base HEAD <parent-branch>)` is not on the default branch: `git merge-base --is-ancestor "$M" origin/<default-branch>` fails. It holds after the parent branch gains commits, and after it squash-merges
 1. Fork point: `M` when stacked, else `git merge-base HEAD origin/<default-branch>`. Every range a command reviews or diffs starts there
-1. The PR targets the base. A base other than the default branch is a GitHub stack: `/draft-pr --base <parent-branch>`
+1. The PR targets the base. A base other than the default branch is a GitHub stack: `/pr-draft --base <parent-branch>`
 1. Ready: a plan that is `approved` and whose parents all have a `status` starting with `implemented`. Every ready plan can run `/a-implement` in its own session
 1. The context branch `<issue-key>-s<story-number>-context` carries only `a-finish`'s `CONTEXT.md` commits, per its own step
 

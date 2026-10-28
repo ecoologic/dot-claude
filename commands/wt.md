@@ -28,7 +28,7 @@ MAIN_REPO_DIR="$(dirname "$(git rev-parse --path-format=absolute --git-common-di
 WORKTREE_DIR="$(dirname "$MAIN_REPO_DIR")/$(basename "$MAIN_REPO_DIR")--${BRANCH##*/}"
 ```
 
-1. `WORKTREE_DIR` exists → report it and stop. NEVER overwrite it.
+1. `WORKTREE_DIR` exists → store it per step 4's store item, report it and stop. NEVER overwrite it.
 1. The calling command already got the user's yes for this worktree in this run → skip the next item.
 1. Print `WORKTREE_DIR` and `BRANCH`. Ask the user to confirm, and whether to run `scripts/setup-worktree.sh` when the worktree has it. Anything but a yes → stop.
 
@@ -44,6 +44,14 @@ WORKTREE_DIR="$(dirname "$MAIN_REPO_DIR")/$(basename "$MAIN_REPO_DIR")--${BRANCH
 1. Otherwise → run `git -C "$MAIN_REPO_DIR" worktree add -b "$BRANCH" "$WORKTREE_DIR" main`.
 
 ### 4. Report
+
+1. Store `WORKTREE_DIR` for this session. `/cp` and `/pr-mine` read it. An empty session ID skips it:
+
+```bash
+if [[ -n "${CLAUDE_SESSION_ID}" ]]; then
+  mkdir -p ~/.claude/tmp/wt && printf '%s' "$WORKTREE_DIR" > ~/.claude/tmp/wt/${CLAUDE_SESSION_ID}
+fi
+```
 
 1. Print `WORKTREE_DIR` and `BRANCH`.
 1. Print `/cd <WORKTREE_DIR>` for the user to type. `/cd` is a harness built-in. NEVER claim you ran it.

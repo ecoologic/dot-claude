@@ -34,11 +34,11 @@ A pipeline for taking an idea from a rough note through to a shipped story using
 /compact                # paste what a-implement printed
                         # review the browser result, then verify what it did not cover
 /a-check                # simplify, then code-review high --fix, then rebase onto main once the parent PR merged
-/draft-pr               # one PR per criterion; --base <parent-branch> when stacked
+/pr-draft               # one PR per criterion; --base <parent-branch> when stacked
 /security-review        # optional
 /clear
 
-/a-finish               # after the story's last /draft-pr, from the main repo: applies findings, records drift, removes the worktrees
+/a-finish               # after the story's last /pr-draft, from the main repo: applies findings, records drift, removes the worktrees
 ```
 
 `/a-cont <slug>` runs the next unticked stage of this instead, and prints the exact next command to type. At the implement stage it prints every ready `/a-implement`, one session each.
@@ -139,7 +139,7 @@ These key on the current git branch, not on a slug, and this flow does not chang
 | `/rtd` | Run at the start of a session, before `/a-epic` and again before `/a-story` |
 | `/wt` | Creates each criterion worktree. `/a-implement` follows it once per criterion, on the base conventions `## Criterion branches` picks |
 | `/simplify`, `/code-review` | Run by `/a-check`, once per criterion, as skills |
-| `/draft-pr`, `/security-review`, `/recommit` | Run in each criterion worktree after its `/a-check`. `/a-finish` then reads each PR number |
+| `/pr-draft`, `/security-review`, `/recommit` | Run in each criterion worktree after its `/a-check`. `/a-finish` then reads each PR number |
 
 `/clear` and `/compact` are the user's own calls between stages; no `a-*` command runs them.
 

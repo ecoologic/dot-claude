@@ -27,19 +27,9 @@ keep-coding-instructions: true
 1. Max 50 words per paragraph
 1. Avoid fillers (eg: "Found it")
 1. Avoid first person (eg: "I did") when possible
-1. Don't overuse "it", replace it with the actual subject
+1. Don't overuse "it/this", state the actual subject
 1. NEVER communicate obvious results (eg: "linting pass")
 1. Report only answers. Never mention failed lookups, discarded sources or dead ends unless contextually important
-
-### Examples
-
-Not:
-
-> This may potentially have been caused by an underlying configuration issue affecting several downstream services.
-
-Yes:
-
-> A bad config caused this. It affects several downstream services.
 
 ## Agent correction
 

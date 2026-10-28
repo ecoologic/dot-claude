@@ -167,7 +167,7 @@ Then:
 Summarize:
 1. each plan's `pr`
 2. findings applied, rejected, and left, per target doc
-3. `CONTEXT.md` commits, as `<repo> <branch> <7-char sha> <subject>`, and whether they still need a push: `/draft-pr` from that worktree
+3. `CONTEXT.md` commits, as `<repo> <branch> <7-char sha> <subject>`, and whether they still need a push: `/pr-draft` from that worktree
 4. the drift: files shipped but not designed, designed but not shipped, changed role
 5. each worktree: removed, or kept with its reason and its `git worktree remove` line
 6. each criterion branch: deleted with its merge oid, or kept with its reason
