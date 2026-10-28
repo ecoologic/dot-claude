@@ -8,6 +8,12 @@ model: haiku
 
 Push the current branch. ALWAYS follow the order: fetch, rebase, ensure all commits are signed, push.
 
+## Chat budget
+
+1. ALWAYS keep the chat output of the whole run at max 50 words, progress lines included. Why: the user reads only the result
+1. NEVER narrate steps between tool calls
+1. Success → the last line is exactly `everything committed`
+
 ## Implementation Steps
 
 ### 1. Preflight
@@ -95,13 +101,11 @@ git push --force-with-lease -u origin HEAD
 ### 6. Report
 
 ```text
-Pushed:
-  branch:  <BRANCH>
-  onto:    origin/main
-  commits: <count>, all signed
+Pushed <BRANCH> onto origin/main: <count> commits, all signed.
+everything committed
 ```
 
-Add the files the agent resolved, if step 3 dispatched one.
+Step 3 dispatched the agent → add one line before `everything committed`: the resolved file names only.
 
 ## Important Notes
 
@@ -115,7 +119,7 @@ Add the files the agent resolved, if step 3 dispatched one.
 If any step fails:
 
 1. Report the specific command that failed.
-2. Show the error message.
+2. Show the first line of the error message.
 3. Print `BEFORE`. `git rebase --abort` (only mid-rebase), then `git reset --hard <BEFORE>`, restores the branch.
 4. Stop immediately.
 5. Do not retry automatically.

@@ -8,7 +8,6 @@ description: MUST use when creating, editing, splitting or reviewing a Claude Co
 ## House rules (apply to every file)
 
 1. ALWAYS keep each `.md` file at max 100 lines. Split into `references/` when longer. Short files load fast and stay readable
-1. ALWAYS follow the active output style (ASD-STE100): numbered lists and tables, telegraphic, no prose
 1. ALWAYS write directives as ALWAYS/NEVER/MUST plus a short why. The why lets Claude handle edge cases
 1. Put the key rules at the top of `SKILL.md`. Compaction keeps only the first 5,000 tokens of an invoked skill
 1. NEVER commit in `~/.claude`. The user manages its git
@@ -16,6 +15,7 @@ description: MUST use when creating, editing, splitting or reviewing a Claude Co
     1. A permission = the user's yes for a side effect: create or remove a worktree, delete a branch, run a script
     1. The action still runs its own safety checks when it happens, and skips what fails them
     1. NOT a permission: review gates, decisions, and the final-payload approval of an external write. They stay where the content exists
+    1. NEVER bundle a change to a deployed environment (apply, redeploy, migration, its data): ask for it alone, when it happens. Why: project environment rules require a stand-alone consent
 
 ## Workflow
 
@@ -34,7 +34,7 @@ Copy this checklist and tick each step:
 ### 1. Capture intent
 
 1. Extract answers from the conversation first: tools used, step order, user corrections, output format
-1. Then ask only what is left (use the `ask-user-question` skill):
+1. Then ask only what is left:
     1. What does the skill make Claude do?
     1. Which user phrases or contexts trigger it?
     1. What is the expected output?

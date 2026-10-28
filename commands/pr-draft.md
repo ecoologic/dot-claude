@@ -11,6 +11,12 @@ disable-model-invocation: true
 
 Push the current branch with `/push`. Then open a draft PR (Pull Request), or update the existing one. The body fills `.github/PULL_REQUEST_TEMPLATE.md`.
 
+## Chat budget
+
+1. ALWAYS keep the chat output of the whole run at max 50 words, progress lines included. Why: the user reads only the result
+1. NEVER narrate steps between tool calls
+1. The last line is the PR URL plus `(created)` or `(updated)`. No PR exists → exactly `not-created`
+
 ## Implementation Steps
 
 ### 1. Preflight
@@ -49,7 +55,7 @@ You cannot dispatch the conflict agent of its step 3: on a rebase conflict, run 
 Report: its step 6 report, or the failed command and its error.
 ```
 
-3. Verify. `git rev-parse HEAD` MUST equal `git rev-parse "origin/$BRANCH"`. Else STOP, print the agent's report, and tell the user to run `/push`
+3. Verify. `git rev-parse HEAD` MUST equal `git rev-parse "origin/$BRANCH"`. Else STOP, print the agent's failed command, and tell the user to run `/push`
 4. `HEAD` never moves after this step
 
 ### 3. Read the diff once
@@ -172,16 +178,16 @@ MERGE into the existing body. NEVER overwrite it.
 
 ### 9. Report
 
-1. The PR URL, and created or updated
-2. `ISSUE_KEY` set → the ticket slot filled, or why not
-3. The base, and stack link or retarget
-4. The push agent's report
-5. Template items filled, and items left for the author
-6. UPDATE mode: the derived title, when it differs from the PR's
-7. `DIFF_TOTAL` above `LIMIT` and no diagram → one clause on why
+Report only what needs the user's action, one short line each. Omit what went as planned.
+
+1. Template items left for the author
+2. `ISSUE_KEY` set and the ticket slot left empty → why
+3. A skipped stack link → its install command
+4. UPDATE mode: the derived title, when it differs from the PR's
+5. Last line: the PR URL, followed by `(created)` or `(updated)`
 
 ## Rules
 
 1. NEVER mark the PR ready for review
 2. NEVER do anything beyond the push and the draft PR
-3. A failed step: report the command and its error. Stop. NEVER retry
+3. A failed step: report the command and the first line of its error. Stop. NEVER retry. Last line: the PR URL if the PR exists, else `not-created`

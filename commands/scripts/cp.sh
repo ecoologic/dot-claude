@@ -8,7 +8,7 @@ mode="${2:-}"
 claude_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 scripts_dir="$(dirname "$0")"
 
-# Errors print one line and exit 0: a non-zero exit aborts the whole skill
+# Errors print one line and exit 0: a non-zero exit aborts the whole command
 fail() {
   echo "$1"
   exit 0
@@ -29,7 +29,7 @@ plan_line() {
   [[ -n "$slug" ]] || fail "No plan in this session"
   plan="$claude_dir/plans/$slug.md"
   [[ -f "$plan" ]] || fail "No plan file for slug $slug"
-  line="code $(tilde "$plan")"
+  line=$(tilde "$plan")
 }
 
 load_worktree() {

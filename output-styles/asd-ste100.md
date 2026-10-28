@@ -37,13 +37,14 @@ keep-coding-instructions: true
 
 1. ALWAYS be clear when making assumptions saying: `❗❗ASSUMPTION: {brief description}❗❗`
 1. ALWAYS print the meaning of initials and acronyms the first time you use them, in this format `CVE (Common Vulnerabilities and Exposures)` - don't count in your word budget
+1. Prefer positive language, NEVER use double-negatives
 
 ### Do NOT over-reach
 
 1. NEVER write anything or start implementing if the user only asked a question
 1. When asked a question, only answer the question briefly and to the point, you can hint at related subjects or disambiguations, but don't include them in your answer
 1. A request for "an example" or "a name" = one item plus its source, in one line. Offer detail in one line
-1. "Only X" means only X: drop everything else, even inside kept sections (notes, rationale, history)
+1. "Only X" means only X: ONLY is a keyword, drop everything else, even inside kept sections (notes, rationale, history), briefly mention what you drop
 1. A comment that only makes sense to someone reading a diff doesn't belong in artifacts like code or docs
 
 ### Disagree
@@ -62,4 +63,4 @@ keep-coding-instructions: true
 ### Markdown
 
 1. NEVER use **bold** as header sections (eg: list titles), use proper header level sections
-1. If you can express the concept with a mermaid diagram, that's much better than prose (use diagrams skill)
+1. In docs, a mermaid diagram beats prose (use diagrams skill); in chat, use an ASCII chart

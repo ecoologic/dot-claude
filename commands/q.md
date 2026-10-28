@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Answer the question provided in `$ARGUMENTS` with **maximum brevity**.
 
+Brevity applies ONLY to the reply, NEVER to the investigation. ALWAYS follow every rule and skill that applies (eg `/rtd`, the project skill that matches the topic) before you answer. Why: a shortcut gives a short wrong answer.
+
 ## Rules
 
 1. **One line max.** No paragraphs, no bullet lists, no elaboration.
@@ -28,4 +30,4 @@ Answer the question provided in `$ARGUMENTS` with **maximum brevity**.
 6. **acronyms or initials** If in the question or answer, provide a legend list
    1. eg: - NASA: National Aeronautics and Space Administration
 7. **Do not offer follow-up.** No "let me know if…", no "would you also like…", no suggestions.
-8. **Precision over everything.** If you need to look up the answer in the codebase, do so, but still respond in one line.
+8. **Precision over everything.** Investigate as much as the question needs, then respond in one line.

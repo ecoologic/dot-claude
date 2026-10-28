@@ -1,4 +1,4 @@
-# This repo tracks only CLAUDE.md, skills/, commands/, and README.md.
+# Deny by default: the `!` lines below list the tracked files.
 # Everything else is runtime state Claude Code generates locally.
 *
 
@@ -6,6 +6,7 @@
 !CLAUDE.md
 !LICENSE
 !README.md
+!settings.json.example
 !A-COMMANDS-GUIDE.md
 !agents/
 !agents/**
@@ -17,13 +18,13 @@ skills/.trash/**
 !output-styles/
 !output-styles/**
 
+!.claude/
 !.claude/CLAUDE.md
 !.claude/commands/
 !.claude/commands/**
 !.claude/skills/
 !.claude/skills/**
 
-!tmp/.gitkeep
 !old/
 !old/**
 

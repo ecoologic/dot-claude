@@ -1,0 +1,113 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(~/.claude/**)",
+      "Edit(~/.claude/**)",
+      "Read(~/dev/**)",
+      "Edit(~/dev/**)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git blame *)",
+      "Bash(git describe *)",
+      "Bash(git rev-parse *)",
+      "Bash(git ls-files *)",
+      "Bash(git ls-remote *)",
+      "Bash(git shortlog *)",
+      "Bash(git diff-tree *)",
+      "Bash(git show-ref *)",
+      "Bash(git cat-file *)",
+      "Bash(git grep *)",
+      "Bash(git fetch --dry-run *)",
+      "Bash(git branch)",
+      "Bash(git tag)",
+      "Bash(git tag -l)",
+      "Bash(git tag --list)",
+      "Bash(git stash list)",
+      "Bash(git stash show *)",
+      "Bash(git remote -v)",
+      "Bash(git remote show *)",
+      "Bash(git worktree list *)",
+      "Bash(git submodule status *)",
+      "Bash(git config --get *)",
+      "Bash(git config --get-all *)",
+      "Bash(git config -l)",
+      "Bash(git config --list)",
+      "Bash(git reflog)",
+      "Bash(git reflog show *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git rebase *)",
+      "Bash(git reset *)",
+      "Bash(git branch *)",
+      "Bash(git worktree add *)",
+      "Bash(git merge-base *)",
+      "Bash(git rev-list *)",
+      "Bash(git symbolic-ref *)",
+      "Bash(git write-tree)",
+      "Bash(git fetch origin *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr status *)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)",
+      "Bash(gh repo view *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(gh run watch *)",
+      "Bash(gh auth status *)",
+      "Bash(pwd)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(file *)",
+      "Bash(stat *)",
+      "Bash(find *)",
+      "Bash(grep *)",
+      "Bash(rg *)",
+      "Bash(which *)",
+      "Bash(type *)",
+      "Bash(du *)",
+      "Bash(df *)",
+      "Bash(diff *)",
+      "Bash(tree *)",
+      "Bash(printenv *)",
+      "Bash(date *)",
+      "Bash(whoami)",
+      "Bash(uname *)",
+      "Bash(hostname)",
+      "Bash(ps *)",
+      "Bash(jq *)",
+      "Read",
+      "Grep",
+      "Glob"
+    ]
+  },
+  "skillOverrides": {
+    "skill-creator": "name-only"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat ~/.claude/commands/rtd.md"
+          },
+          {
+            "type": "command",
+            "command": "wt=$(~/.claude/commands/scripts/session-wt.sh \"$(jq -r .session_id)\") && echo \"Session worktree from /wt: $wt\" || true"
+          }
+        ]
+      }
+    ]
+  },
+  "outputStyle": "ASD-STE100 enhanced",
+  "language": "Australian English"
+}

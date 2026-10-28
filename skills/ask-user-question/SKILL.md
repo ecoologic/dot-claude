@@ -11,19 +11,27 @@ description: MUST use as soon as a decision or a list of proposals appears, befo
 
 ## Triage
 
+1. Investigate BEFORE you classify. Run your own lookups: `Read`, `Grep`, memory, `git log`, tool schemas. Why: most "unknowns" sit in the code, docs or memory
+1. NEVER spawn a subagent per candidate here. Why: the `Agent` research in `references/pros-cons.md` is for important items only
+1. Classify each candidate with the table:
+
 | Kind | Signs | Action |
 |---|---|---|
-| Discoverable | code, docs, memory, a skill or a tool schema gives the answer | Apply it. Log it with the source |
-| Low-level | reversible in one edit, no effect outside the task, a convention settles it | Decide. Log it with the why |
-| Important | hard to reverse, outward-facing, public API or data, cost, security, scope change, a priority only the user knows | Explain, then ask |
+| Discoverable | a lookup answers it: code, docs, memory, a skill, a tool schema, a convention | Apply it. Log it with the source |
+| Low-level | reversible in one edit, no effect outside the task, the user would accept your default | Decide. Log it with the why |
+| In-task fix | a reversible defect that blocks or breaks the asked goal, in code you touch | Fix it. Log it with the why. Why: a correct result is part of the task, not a scope change |
+| Important | a user choice: taste, priority, budget, scope (new deliverables), or permission for a hard-to-reverse or outward-facing action | Explain, then ask |
+| Important | a true unknown: no channel you can reach answers it | Explain, then ask |
 
+1. Answer changes nothing you do next → drop it. Why: a question with no effect wastes the user's attention
 1. Unsure and reversible → low-level. Why: the log lets the user veto. More questions cut autonomy
 1. Unsure and hard to reverse → important
+1. Hard-to-reverse, destructive or outward-facing → ALWAYS important, even with an obvious default. Why: only the user approves the final payload or action. A correction is not that approval: show the corrected payload and ask again. This rule beats the low-level row
 1. A calling command prescribes one Accept/Reject question per item → still triage. Ask only the important items
 
 ## Log
 
-Print one table for discoverable and low-level decisions, before any explanation:
+Print one table for discoverable, low-level and in-task fix decisions, before any explanation:
 
 | # | Decision | Why or source |
 |---|---|---|
@@ -33,6 +41,8 @@ Print one table for discoverable and low-level decisions, before any explanation
 ## Explain
 
 1. Read `references/pros-cons.md`. Run its Research and Print sections for each important decision
+1. Research settles the decision → move it to the Log with the source. NEVER print it as a `D` block
+1. Tag each `D` block title with its kind: `(user choice)` or `(unknown: <channels checked>)`. Why: an item with no valid tag is trivial. Log it instead
 1. Several important decisions → explain all of them in one turn, numbered `D1`, `D2`
 1. END the turn after Print. Why: the user reads first, then decides
 
