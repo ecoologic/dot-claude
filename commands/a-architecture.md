@@ -324,6 +324,8 @@ Edit `### Recommended Epic Sequence Diagrams` now.
 
 List every new or modified artifact that later story and criterion work will depend on. Map each item to the stories, system areas, and reuse status established above.
 
+A story that needs a deploy gets a `deploy pin` row, with no version, per conventions `## Deploy pins`.
+
 Edit `## Change Inventory` and `## Story Mapping` now.
 
 ## Step 11: Final check, hand-off and presentation

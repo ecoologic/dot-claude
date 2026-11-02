@@ -38,7 +38,7 @@ Read `~/.claude/commands/a-templates/epic-progress.md` and follow its `## Row sh
 
 ## Step 2: Reconcile against disk
 
-1. Every row's Artefact is a doc (`epic.md`, `epic-architecture.md`, `story-N.md` for the `a-story` and `a-finish` rows, `story-N-design.md`, `story-N-ac-M.md` for the `a-plan` and `a-implement` rows, a legacy `a-check` row and a legacy `a-plan <n-m>` row, every `story-N-ac-*.md` for an `a-plan <n>` row of the earlier shape) → read every header with ONE Grep tool call: path `$EPIC_DIR`, glob `*.md`, pattern `^((updated|status|criteria|branch|pr):|# |### Criterion )`, output mode `content`, with line numbers. Each line carries its file name
+1. Every row's Artefact is a doc (`epic.md`, `epic-architecture.md`, `story-N.md` for the `a-story` and `a-finish` rows, `story-N-design.md`, `story-N-plan-ac-M.md` for the `a-plan` and `a-implement` rows, a legacy `a-check` row and a legacy `a-plan <n-m>` row, every `story-N-plan-ac-*.md` for an `a-plan <n>` row of the earlier shape) → read every header with ONE Grep tool call: path `$EPIC_DIR`, glob `*.md`, pattern `^((updated|status|criteria|branch|pr):|# |### Criterion )`, output mode `content`, with line numbers. Each line carries its file name
 1. Take each file's first match per key, within its first 7 lines. A later key match is body text. Exception: the `### Criterion <m>` lines of `story-N.md` list the story's criteria, wherever they sit
 1. Resolve each criterion to its plan per conventions `### Plan lookup`, from the `criteria` matches
 1. A file whose only match is its `#` title has no header. A file with no match is missing from disk

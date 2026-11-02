@@ -21,20 +21,20 @@ Every `a-*` command reads this file as its own step 1 and follows it. A command 
         ├── epic-requirements.md              # /a-epic Step 0, from the raw idea
         ├── epic-stretch-goals.md             # /a-epic
         ├── epic.md                           # /a-epic
-        ├── story-1-ac-1.md                   # /a-plan, story 1 chunk led by criterion 1
-        ├── story-1-ac-2.md
         ├── story-1-design.md                 # /a-design
+        ├── story-1-plan-ac-1_3.md            # /a-plan, story 1 chunk of criteria 1 and 3
+        ├── story-1-plan-ac-2.md
         ├── story-1.md                        # /a-story
         └── story-2.md                        # ... one set per story
 ```
 
-Every file name doubles as its alphabetical sort key: an `epic-` or `story-<story-number>-` prefix, plus a trailing detail (`-design`, `-ac-<criterion-number>`) or none for the stage's own root doc (`epic.md`, `story-<story-number>.md`). `ls` groups every epic-level doc together and every story's own artefacts together, in the order shown above. One flat epic folder; any artefact resolves from numbers alone. Past 9 stories or 9 criteria, the two-digit numbers (`story-10-*.md`, `story-<story-number>-ac-10.md`) sort lexicographically inside their group, not numerically, but the group itself stays contiguous.
+Every file name doubles as its alphabetical sort key: an `epic-` or `story-<story-number>-` prefix, plus a trailing detail (`-design`, `-plan-ac-<criteria>`) or none for the stage's own root doc (`epic.md`, `story-<story-number>.md`). `ls` groups every epic-level doc together and every story's own artefacts together, in the order shown above. One flat epic folder; any artefact resolves from numbers alone. Past 9 stories or 9 criteria, the two-digit numbers (`story-10-*.md`, `story-<story-number>-plan-ac-10.md`) sort lexicographically inside their group, not numerically, but the group itself stays contiguous.
 
 ## Story numbers
 
 1. `N` is permanent identity: assigned once by `a-epic`, never reused, never changed
 1. The execution order lives in `epic.md`'s `## Story Order`, never in the numbers, so the two are free to disagree
-1. NEVER renumber a story, and NEVER offer to. `story-N.md`, `story-N-design.md`, `story-N-ac-M.md`, the branch names and the memory file all key on `N`. Reorder only by rewriting `## Story Order`, which moves nothing on disk
+1. NEVER renumber a story, and NEVER offer to. `story-N.md`, `story-N-design.md`, `story-N-plan-ac-M.md`, the branch names and the memory file all key on `N`. Reorder only by rewriting `## Story Order`, which moves nothing on disk
 
 ## Path resolution
 
@@ -60,7 +60,7 @@ git rev-parse --path-format=absolute --git-dir --git-common-dir   # not --show-t
 1. A planning stage started inside a worktree stops and says so. It is a worktree when the two lines of the `## Path resolution` command differ
 
 1. A planning stage on a branch other than the default one prints a one-line warning and carries on. The default branch is `git symbolic-ref --short refs/remotes/origin/HEAD` without its `origin/` prefix
-1. `/wt` makes each criterion worktree from `story-N-ac-M.md`'s `branch` header, per `## Criterion branches`, for `a-implement` onwards. `a-check`, `a-edit` and `a-plan` run from either place
+1. `/wt` makes each criterion worktree from `story-N-plan-ac-M.md`'s `branch` header, per `## Criterion branches`, for `a-implement` onwards. `a-check`, `a-edit` and `a-plan` run from either place
 
 ## Selector resolution
 
@@ -151,16 +151,16 @@ pr: foo-bar#123
 | Key | On | Content |
 | --- | --- | --- |
 | `updated` | every doc | The time of the last write, from `date +%Y-%m-%dT%H:%M%z`. Every write refreshes it |
-| `status` | the stage's primary doc: `epic.md`, `epic-architecture.md`, `story-N.md`, `story-N-design.md`, `story-N-ac-M.md` | `draft` while being written. `approved` only once the user gives final approval. `blocked` with the reason in the doc's `## Findings` or `## Assumptions`. `finished` on `story-N.md` only, set by `a-finish` once the story closes. On `story-N-ac-M.md` only, after `approved`: `implemented`, set by `a-implement` once the chunk is committed. An older plan may read `implemented, simplified, reviewed`: it counts as `implemented` |
+| `status` | the stage's primary doc: `epic.md`, `epic-architecture.md`, `story-N.md`, `story-N-design.md`, `story-N-plan-ac-M.md` | `draft` while being written. `approved` only once the user gives final approval. `blocked` with the reason in the doc's `## Findings` or `## Assumptions`. `finished` on `story-N.md` only, set by `a-finish` once the story closes. On `story-N-plan-ac-M.md` only, after `approved`: `implemented`, set by `a-implement` once the chunk is committed. An older plan may read `implemented, simplified, reviewed`: it counts as `implemented` |
 | `issue-key` | `epic.md`, `story-N.md` | The Jira issue key, eg `PROP-123`, else `none`. `epic.md`: from `epic-requirements.md`, set by `a-epic`. `story-N.md`: the story's own key, set by `a-story`. Feeds the criterion branch, per `## Criterion branches` |
-| `criteria` | `story-N-ac-M.md` only | The chunk's criterion numbers, ascending, comma-separated. Set by `a-plan` on its first write. Per `## Chunks` |
-| `branch` | `story-N-ac-M.md` only | The criterion branch, set by `a-plan` on its first write. Per `## Criterion branches` |
-| `pr` | `story-N-ac-M.md` only | `<repo>#<number>` per repo with a PR for the criterion branch, comma-separated, else `none`. Set by `a-implement`, refreshed by `a-finish` |
+| `criteria` | `story-N-plan-ac-M.md` only | The chunk's criterion numbers, ascending, comma-separated. Set by `a-plan` on its first write. Per `## Chunks` |
+| `branch` | `story-N-plan-ac-M.md` only | The criterion branch, set by `a-plan` on its first write. Per `## Criterion branches` |
+| `pr` | `story-N-plan-ac-M.md` only | `<repo>#<number>` per repo with a PR for the criterion branch, comma-separated, else `none`. Set by `a-implement`, refreshed by `a-finish` |
 
 1. Update each key with one exact Edit of its line. NEVER rewrite the header block as a whole
 1. `criteria` and `branch` change only while the plan is `draft`. NEVER change them once it is `approved`: `a-implement` creates the branch from them
 1. A later revision of a doc past `draft` keeps its status and refreshes `updated`
-1. `a-implement` records its status in `story-N-ac-M.md`'s header. `a-finish` records its status in `story-N.md`'s header
+1. `a-implement` records its status in `story-N-plan-ac-M.md`'s header. `a-finish` records its status in `story-N.md`'s header
 1. A doc without a header is legacy. Its owning command, or `/a-edit`, adds the header the next time it writes that doc. NEVER bulk-migrate
 
 ## Write as you go
@@ -199,7 +199,8 @@ A chunk is one or more acceptance criteria of one story, covered by one plan. It
 1. Size target: at most 1000 LOC (lines of code). LOC counts lines added and changed, tests included. Generated files, lockfiles and snapshots do not count
 1. A story of at most 1000 LOC is one chunk. Split only a bigger story. Why: every chunk costs one branch, one PR and one review
 1. A bigger story splits into vertical slices: each chunk's criteria share a file or a contract. NEVER group criteria only to fill the size
-1. The lead is the chunk's lowest criterion number. The plan file is `story-<story-number>-ac-<lead>.md`
+1. The lead is the chunk's lowest criterion number
+1. The plan file is `story-<story-number>-plan-ac-<criteria>.md`. `<criteria>` is the plan's `criteria` joined with `_`, as in the criterion branch, eg `story-1-plan-ac-1_3.md`. One criterion: `story-1-plan-ac-2.md`. Why: the name shows every member, the lead alone hides them
 1. The plan's `criteria` header lists every member. A plan with no `criteria` header covers only its own number
 1. A criterion is in at most one plan
 1. The chunks of one story run in sequence, as a linear stack: each new chunk's parent is the last chunk not yet merged
@@ -209,9 +210,9 @@ A chunk is one or more acceptance criteria of one story, covered by one plan. It
 
 Resolves a criterion number `<n>` to its plan. Every command that takes a criterion number runs it first.
 
-1. Grep `^criteria:` over `$EPIC_DIR/story-<story-number>-ac-*.md`
+1. Grep `^criteria:` over `$EPIC_DIR/story-<story-number>-plan-ac-*.md`
 1. The file whose list holds `<n>` is the plan
-1. No list holds `<n>` → `story-<story-number>-ac-<n>.md`, when it exists with no `criteria` header, is the plan
+1. No list holds `<n>` → `story-<story-number>-plan-ac-<n>.md`, when it exists with no `criteria` header, is the plan
 1. Else `<n>` has no plan
 1. From here on, the command's `<criterion-number>` is the plan's lead
 
@@ -249,7 +250,7 @@ Findings travel up; assumptions travel down. Every stage records what it acted o
 1. Routing: every `a-epic` row routes to `epic-architecture.md`. A `cascaded` row routes to the doc its Evidence cell names (`story-3.md`, or `every story-N.md`)
 1. A stage inherits only the `open` and `cascaded` rows routed to its own doc, and reprints each under its original ID. NEVER drop a routed row by omission
 1. A settled row is cited by ID, NEVER reprinted
-1. One ID, one truth: the most downstream doc's status wins, in the order `epic.md` → `epic-architecture.md` → `story-N.md` → `story-N-design.md` → `story-N-ac-M.md`. NEVER go back to update the upstream row
+1. One ID, one truth: the most downstream doc's status wins, in the order `epic.md` → `epic-architecture.md` → `story-N.md` → `story-N-design.md` → `story-N-plan-ac-M.md`. NEVER go back to update the upstream row
 1. A stage settles its rows per `### Settle` below
 1. It can settle a row neither way → `cascaded`, naming the doc that inherits it. A cascade is the ONLY way to leave a row unsettled, and a cascade with nowhere left to go is a gate, not a pass
 1. The gate covers only the rows this story's implementation requires. NEVER let such a row reach `/a-design` `open` or `cascaded`. `a-story` is their deadline: it verifies what the codebase can settle, then puts the rest to the user
@@ -272,20 +273,32 @@ A stage settles its ledger in this order. The command names its ID prefix, its e
 A stage checks its upstream doc's ledger before any work. The command names its upstream doc, and any row its gate skips.
 
 1. The upstream doc carries a row still `open` or `cascaded` → STOP. The upstream stage was that row's deadline
-1. Report the row, and send the user to `/a-edit` for the upstream doc, with `<guidance>`. NEVER settle it here
+1. Report the row. Hand off the `/a-edit` line for the upstream doc per `## Edit handoff`, with the row ID and the decision it needs as guidance. NEVER settle it here
+
+## Edit handoff
+
+A stage that finds a doc in need of an `/a-edit` hands the edit off this way. Why: the user approves a ready edit, and never types it.
+
+1. Draft each `/a-edit` line in full: artifact type, selector, and concrete guidance. Take the guidance from the finding itself: the row ID, the mismatch, the `file:line`. NEVER print a `<guidance>` placeholder
+1. Several docs need an edit → one line per doc, upstream first: `epic` → `architecture` → `story` → `design` → `plan`. Why: `a-edit` revises one artifact per run, and a downstream doc revises against its upstream doc
+1. Print every line in one `text` block, in run order, ready to copy
+1. Ask once, per the `ask-user-question` skill: one option per line, at most 3, upstream first, plus `Print only`. Each option's preview shows its full line
+1. The user picks a line → invoke the `a-edit` skill with that line's arguments. Then print the stopped stage's command, to rerun after the user reviews the edit, and stop. NEVER resume the stage in this run. Why: `a-edit` asks for a review before the pipeline advances, and the stage re-checks its gates on rerun
+1. The user picks `Print only` → stop. The printed block stays
+1. `a-check` only prints its lines. NEVER ask or invoke `a-edit` from `a-check`. Why: other commands run it nested, and it writes only `epic-progress.md`
 
 ## Findings
 
 A story's own stages touch one planning doc each. None of them write `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` directly.
 
-1. `a-story`, `a-design` and `a-plan` each append an incongruity or durable finding to `story-N.md`'s `## Findings` section instead of writing the shared doc themselves. `a-implement` appends its own to its `story-N-ac-M.md`'s `## Findings`, the same way
+1. `a-story`, `a-design` and `a-plan` each append an incongruity or durable finding to `story-N.md`'s `## Findings` section instead of writing the shared doc themselves. `a-implement` appends its own to its `story-N-plan-ac-M.md`'s `## Findings`, the same way
 1. A row carries the target doc, the finding, and the suggested change, within `## Size caps`. Append only. NEVER edit an earlier row; only `a-finish`'s mark below changes one
 1. A confirmed finding overrides the shared doc it targets. Every later `a-story`, `a-design` and `a-plan` run reads `## Findings` beside `epic-architecture.md` and acts on the finding, NEVER on the text it corrects. `a-implement` reads its plan only
 1. Those three stages also read `## Findings` in every other `story-N.md` of the epic, never its `-design` or `-ac` files, and skips each row whose Suggested Change cell carries `Applied to <doc> on <YYYY-MM-DD>` or `Rejected on <YYYY-MM-DD>: <reason>`
 1. Only `a-finish` marks a row, by appending one of those two marks to its Suggested Change cell
-1. `a-finish` is the only command that applies confirmed findings to `epic.md`, `epic-architecture.md`, and each touched repo's `CONTEXT.md`, once per story, after its last criterion lands. It reads `## Findings` in `story-N.md` and in every `story-N-ac-M.md` of the story
+1. `a-finish` is the only command that applies confirmed findings to `epic.md`, `epic-architecture.md`, and each touched repo's `CONTEXT.md`, once per story, after its last criterion lands. It reads `## Findings` in `story-N.md` and in every `story-N-plan-ac-M.md` of the story
 1. A story-order conflict takes the same route: the finding targets `epic.md`'s `## Story Order`, names the position the story must move to, and names the dependency that forces it. Per `## Story numbers`, it NEVER renumbers
-1. Two rows that contradict each other on the same target: the later stage wins, `story-N-ac-M.md` over `story-N.md`. `a-finish` marks the other `Rejected on <YYYY-MM-DD>: superseded by <file>`
+1. Two rows that contradict each other on the same target: the later stage wins, `story-N-plan-ac-M.md` over `story-N.md`. `a-finish` marks the other `Rejected on <YYYY-MM-DD>: superseded by <file>`
 
 ## Skills
 
@@ -332,6 +345,16 @@ Recorded skill paths, from `a-design` onwards:
 1. After each commit, `git status --porcelain` in that worktree prints nothing. Anything left → commit it, or stop and report it
 1. Follow the repo's own commit message convention, from its `CLAUDE.md` or `CONTRIBUTING.md`. The message follows `## Workflow jargon`
 1. A hook fails → fix the cause, then commit again
+
+## Deploy pins
+
+A deploy pin is a version reference from a deploy repo to a released artefact, eg a Terraform module `source` with `?ref=<module>-vX.Y.Z`. The deploy repo's own `CLAUDE.md` names its pin format.
+
+1. A story that changes product code NEVER plans a pin bump before `a-finish`: no target version, and no pin file in a `## File Structure`, `## Files` or `## Steps`. Why: the team deploys often, so an early pin is outdated before the PR merges
+1. Record the need instead: one `epic-architecture.md` `## Change Inventory` row per deploy unit. Type `deploy pin`, Action `bump at a-finish`, Details the deploy repo, the unit and each environment. NEVER a version
+1. `a-architecture` writes these rows in its Step 10. A later stage that finds a new need appends a finding that targets that section, per `## Findings`
+1. Only `a-finish` plans the bump, in its Step 5b
+1. A story whose deliverable is the deploy itself, eg a rollout in the deploy repo, keeps its pins in scope. This rule covers only a pin that ships the story's code
 
 ## Validation
 

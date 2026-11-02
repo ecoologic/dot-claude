@@ -87,7 +87,7 @@ When `story-<story-number>.md` or `epic.md` lists UI references, treat them as r
 
 Every confirmed finding read above overrides the text it corrects, per conventions `## Findings`. Design against the finding, never against the text it corrects.
 
-Check `story-<story-number>.md`'s ledger per conventions `### Entry gate`, with `/a-edit story <story-number> <guidance>`. Only a row this story's implementation requires counts. A row it does not require stays cascaded; it is not a gate here.
+Check `story-<story-number>.md`'s ledger per conventions `### Entry gate`, with `/a-edit story <story-number>`. Only a row this story's implementation requires counts. A row it does not require stays cascaded; it is not a gate here.
 
 `story-<story-number>-design.md` already exists → read it. This run revises that document; NEVER start a second one, and NEVER discard an agreed decision without saying so. It has no header → it is legacy; this run's first write adds one, per conventions `## Document header`.
 
@@ -295,7 +295,7 @@ When stopping due to a missing, unreadable, or malformed input:
 2. Print which step of this command failed (step number and name)
 
 - **`story-<story-number>.md` missing** — name `/a-story <story-number>` as the command that must run first, and stop
-- **A required assumption row is still `open` or `cascaded`, per conventions `## Assumptions`** — print the row, and send the user to `/a-edit story <story-number> <guidance>`. NEVER settle it here
+- **A required assumption row is still `open` or `cascaded`, per conventions `## Assumptions`** — print the row, and hand off `/a-edit story <story-number>` per conventions `## Edit handoff`. NEVER settle it here
 - **The story's criteria contradict `epic-architecture.md`, with no confirmed finding covering it yet** — report the contradiction, append it to `## Findings`, and ask the user which one holds before designing against either
 - **The `uml-diagram` agent returns no diagram** — omit that section, and record the agent's stated reason in one clause
 - **No relevant code found** — say so explicitly, treat the area as greenfield, and still follow project-wide patterns

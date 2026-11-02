@@ -17,10 +17,10 @@ disable-model-invocation: true
 | **In** | `$EPIC_DIR/story-<story-number>.md` | The criteria verbatim, the story's assumption ledger, and its `## Findings` |
 | **In** | `$EPIC_DIR/story-<story-number>-design.md` | The agreed design: contracts, file structure, components, reuse, migrations, test lines |
 | **In** | `$EPIC_DIR/epic.md` | Touched repos and story dependencies |
-| **In** | `$EPIC_DIR/story-<story-number>-ac-*.md` | The plans already on disk: resumed when `draft`, the earlier chunks otherwise |
+| **In** | `$EPIC_DIR/story-<story-number>-plan-ac-*.md` | The plans already on disk: resumed when `draft`, the earlier chunks otherwise |
 | **In** | `<repo>/README.md`, `<repo>/CLAUDE.md` (root and package level), `<repo>/CONTRIBUTING.md`, `<repo>/CONTEXT.md`, `package.json`, `Makefile`, CI files, per touched repo | Repo conventions, naming baseline, and the verification commands |
 | **In/Out** | `$EPIC_DIR/story-<story-number>.md` | Append to `## Findings` only. NEVER change any other section |
-| **Out** | `$EPIC_DIR/story-<story-number>-ac-<lead>.md`, one per run | The implementation plan of the next chunk, with its `criteria` and criterion branch in the header, per conventions `## Chunks` |
+| **Out** | `$EPIC_DIR/story-<story-number>-plan-ac-<criteria>.md`, one per run | The implementation plan of the next chunk, with its `criteria` and criterion branch in the header, per conventions `## Chunks` |
 
 ## Skills
 
@@ -67,11 +67,11 @@ Read (stop if any are missing):
 - `$EPIC_DIR/story-<story-number>-design.md`
 - `$EPIC_DIR/epic.md`
 - `~/.claude/commands/a-templates/story-ac.md`
-- every `$EPIC_DIR/story-<story-number>-ac-*.md` already on disk
+- every `$EPIC_DIR/story-<story-number>-plan-ac-*.md` already on disk
 
 Follow all references from planning artifacts. Stop and report any unreadable reference.
 
-Check `story-<story-number>-design.md`'s ledger per conventions `### Entry gate`, with `/a-edit design <story-number> <guidance>`.
+Check `story-<story-number>-design.md`'s ledger per conventions `### Entry gate`, with `/a-edit design <story-number>`.
 
 Map every criterion in `story-<story-number>.md`'s `## Acceptance Criteria` to its plan, per conventions `### Plan lookup`. Then take the first row that matches:
 
@@ -131,7 +131,7 @@ Wait for the subagent. Collect its return, per `plan-procedure.md`'s `### Return
 
 ## Step 3: Verify the plan
 
-Send ONE fresh `Agent`, `model: opus`: the critic. It gets the absolute paths of `story-<story-number>.md`, `story-<story-number>-design.md`, every `story-<story-number>-ac-*.md`, the new plan's lead, and the code source per repo, plus the matching repo skill text. It gets none of the planner's or the sizer's returns or reasoning.
+Send ONE fresh `Agent`, `model: opus`: the critic. It gets the absolute paths of `story-<story-number>.md`, `story-<story-number>-design.md`, every `story-<story-number>-plan-ac-*.md`, the new plan's lead, and the code source per repo, plus the matching repo skill text. It gets none of the planner's or the sizer's returns or reasoning.
 
 It follows `## Critic checks`, and returns proposals only. It edits nothing.
 
@@ -156,15 +156,13 @@ After any plan fix, run Step 3 again. Stop the loop when a critic round returns 
 ## Step 5: Settle the ledger and the findings
 
 Per conventions `## Assumptions`:
-1. Number every new row the planner returned, one at a time, as `A-STORY-<story-number>-<n>`. Continue the highest number in `story-<story-number>.md`, `story-<story-number>-design.md` and every `story-<story-number>-ac-*.md`. NEVER renumber a row
+1. Number every new row the planner returned, one at a time, as `A-STORY-<story-number>-<n>`. Continue the highest number in `story-<story-number>.md`, `story-<story-number>-design.md` and every `story-<story-number>-plan-ac-*.md`. NEVER renumber a row
 1. Edit each row into the new plan's `## Assumptions`
 1. Settle every row per conventions `### Settle`. The planner already marked what the code settles. Its gate protects `/a-implement`
 
 Append every finding the planner returned to `story-<story-number>.md`'s `## Findings`, per conventions `## Findings`, a story-order conflict included.
 
-A design change or a story change recorded in Step 4 → STOP now. The plan stays `draft`. Print, in order:
-1. `/a-edit design <story-number> <guidance>`, or `/a-edit story <story-number> <guidance>`
-1. `/a-plan <story-number>`, which resumes the `draft` plan
+A design change or a story change recorded in Step 4 → STOP now. The plan stays `draft`. Hand off one `/a-edit story <story-number>` or `/a-edit design <story-number>` line per recorded change, per conventions `## Edit handoff`, with that change as guidance. The stage to rerun is `/a-plan <story-number>`, which resumes the `draft` plan
 
 ## Step 6: Present to user
 
@@ -235,6 +233,6 @@ When stopping due to a missing, unreadable, or malformed input:
 2. Print which step of this command failed (step number and name)
 
 - **`story-<story-number>-design.md` missing** — name `/a-design <story-number>` as the command that must run first, and stop
-- **An assumption row in `story-<story-number>-design.md` is still `open` or `cascaded`** — print the row, and send the user to `/a-edit design <story-number> <guidance>`. NEVER settle it here
-- **The design does not carry a contract a criterion needs** — report exactly what is missing, and send the user to `/a-edit design <story-number> <guidance>`. NEVER invent it
+- **An assumption row in `story-<story-number>-design.md` is still `open` or `cascaded`** — print the row, and hand off `/a-edit design <story-number>` per conventions `## Edit handoff`. NEVER settle it here
+- **The design does not carry a contract a criterion needs** — report exactly what is missing, and hand off `/a-edit design <story-number>` per conventions `## Edit handoff`. NEVER invent it
 - **A subagent fails or returns no plan** — report the chunk, and name `/a-plan <story-number>` to resume it

@@ -55,9 +55,10 @@ WORKTREE_DIR="$(dirname "$MAIN_REPO_DIR")/$(basename "$MAIN_REPO_DIR")--${BRANCH
 1. Store `WORKTREE_DIR` for this session. `/cp` reads it. An empty session ID skips it:
 
 ```bash
-if [[ -n "${CLAUDE_SESSION_ID}" ]]; then
+SESSION_ID="${CLAUDE_CODE_SESSION_ID:-${CLAUDE_SESSION_ID}}"
+if [[ -n "$SESSION_ID" ]]; then
   STORE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/tmp/wt"
-  mkdir -p "$STORE_DIR" && printf '%s' "$WORKTREE_DIR" > "$STORE_DIR/${CLAUDE_SESSION_ID}"
+  mkdir -p "$STORE_DIR" && printf '%s' "$WORKTREE_DIR" > "$STORE_DIR/$SESSION_ID"
 fi
 ```
 
@@ -69,19 +70,20 @@ fi
 
 Several sessions run at once, often in the same repository. The newest worktree, branch, store file or history line often belongs to another session.
 
-1. Run `~/.claude/commands/scripts/session-wt.sh "$CLAUDE_SESSION_ID"` first. It prints a path → this session already has a worktree: the one `/wt` stored, or the linked worktree the session runs in. Store it per step 4's store item, report it and stop. The script refuses the main repo and the default branch.
+1. Run `~/.claude/commands/scripts/session-wt.sh "${CLAUDE_CODE_SESSION_ID:-${CLAUDE_SESSION_ID}}"` first. It prints a path → this session already has a worktree: the one `/wt` stored, the linked worktree the session runs in, or the one worktree its tool calls name. Store it per step 4's store item, report it and stop. The script refuses the main repo and the default branch.
 1. Collect candidates from these sources only, and note the source of each:
     1. Context: branch names, ticket keys, worktree paths and plan or story `branch` headers in this conversation
     1. History: this session's transcript. It also holds tool output, so it keeps branches lost in compaction:
 
     ```bash
-    TRANSCRIPT="$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects" -maxdepth 2 -name "${CLAUDE_SESSION_ID}.jsonl" -print -quit)"
+    SESSION_ID="${CLAUDE_CODE_SESSION_ID:-${CLAUDE_SESSION_ID}}"
+    TRANSCRIPT="$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects" -maxdepth 2 -name "$SESSION_ID.jsonl" -print -quit)"
     grep -oE "($(basename "$MAIN_REPO_DIR")--|/wt |checkout -b |switch -c |worktree add -b )[A-Za-z0-9._/-]+" "$TRANSCRIPT" | sort | uniq -c
     ```
 
     1. Memory: auto memory in context, and `MEMORY.md` under `~/.claude/projects/<MAIN_REPO_DIR with / and . as ->/memory/`. Memory spans sessions, so a hit is a weak candidate
 1. Drop this file's example names (`login`, `story-1-ac-2-email-format`) and plain words (eg `worktree`). The transcript holds this file's text too.
-1. Empty `CLAUDE_SESSION_ID` → skip the session script and history. NEVER read another session's store file or transcript.
+1. Empty session ID → skip the session script and history. NEVER read another session's store file or transcript.
 1. A `<project>--<suffix>` folder name holds only the last branch segment → map it with `git -C "$MAIN_REPO_DIR" branch --list "<suffix>" "*/<suffix>"`.
 1. NEVER rank or pick candidates by recency, file time or list order. Recency says nothing about which session owns a branch.
 1. Pick by evidence:

@@ -32,7 +32,7 @@ This command is not a pipeline stage. It NEVER appears in `epic-progress.md`. It
 | `architecture` | none | `/a-architecture` | `$EPIC_DIR/epic-architecture.md` |
 | `story` | `<story-number>` | `/a-story` | `$EPIC_DIR/story-<story-number>.md` |
 | `design` | `<story-number>` | `/a-design` | `$EPIC_DIR/story-<story-number>-design.md` |
-| `plan` | `<story-number> <criterion-number>` | `/a-plan` | `$EPIC_DIR/story-<story-number>-ac-<criterion-number>.md`, after conventions `### Plan lookup` |
+| `plan` | `<story-number> <criterion-number>` | `/a-plan` | `$EPIC_DIR/story-<story-number>-plan-ac-<criteria>.md`, after conventions `### Plan lookup` |
 
 An artifact type whose owner command file does not exist under `~/.claude/commands/` is unsupported. Stop and say which command must be written first; NEVER reconstruct a contract from the artifact alone.
 
@@ -60,8 +60,8 @@ This command should:
 - NEVER write application code, create commits, or write files outside `$EPIC_DIR` and whatever the owner command is itself allowed to write
 - NEVER write `epic-progress.md` outside Step 8
 - NEVER write a file the owner command is forbidden to write. Revising `story-<story-number>.md` or `story-<story-number>-design.md` carries the same ban on `epic.md`, `epic-architecture.md`, and a repo's `CONTEXT.md`; record the change in `story-<story-number>.md`'s `## Findings` instead, per conventions `## Findings`
-- NEVER edit any section of `story-<story-number>.md` except `## Findings` while revising `story-<story-number>-design.md` or `story-<story-number>-ac-<criterion-number>.md`
-- NEVER edit `story-<story-number>-design.md` while revising `story-<story-number>-ac-<criterion-number>.md`; a design gap is revised with `/a-edit design <story-number>` first, then the plan is revised against it
+- NEVER edit any section of `story-<story-number>.md` except `## Findings` while revising `story-<story-number>-design.md` or `story-<story-number>-plan-ac-<criteria>.md`
+- NEVER edit `story-<story-number>-design.md` while revising `story-<story-number>-plan-ac-<criteria>.md`; a design gap is revised with `/a-edit design <story-number>` first, then the plan is revised against it
 - ALWAYS follow the owner command's procedure for the touched sections, per `## Supported Targets`. A revision runs in the main session, so it may ask the user
 - NEVER change a story number. Sequencing guidance rewrites `epic.md`'s `## Story Order`, per conventions.md
 - NEVER drop, renumber, or silently re-status a row in `## Assumptions`, per conventions.md's Assumptions rule
@@ -80,9 +80,11 @@ This command should:
 1. Read `~/.claude/commands/a-templates/conventions.md`. Follow its selector resolution for the epic.
 1. `$ARGUMENTS` = `<artifact-type> [selector] <instructions-or-suggestions>`. Parse left to right: the artifact type, its selector when the target takes one, then the guidance text.
 1. Empty guidance text → stop and ask what to revise.
+1. Infer the target from the session before asking. The artifact type is missing, or the guidance names content that lives in another artifact → use the session's own context: the plan, story and criterion in use, and the earlier answers. Match each item the guidance names to the artifact that holds it. Print the resolved `<artifact-type> [selector]` in one line, then go on. Ask only when two artifacts remain plausible. NEVER ask the user for what the session already holds.
+1. The guidance reaches more than one artifact → edit the one that holds most of it, in this run. Hand off each other artifact as its own `/a-edit` line, per conventions `## Edit handoff`. NEVER edit two artifacts in one run.
 1. Unsupported artifact type → print the Supported Targets table and stop.
 1. `story` or `design` with no selector → resolve it per conventions `## Selector resolution`. Its ask lists the story numbers on disk.
-1. `plan` takes two numbers. Missing the story number → resolve it as above. Missing the criterion number → list the `story-<story-number>-ac-*.md` files on disk, each with its `criteria`, and ask which one to revise. Resolve the criterion number per conventions `### Plan lookup`; no plan → STOP, and name `/a-plan <story-number>`.
+1. `plan` takes two numbers. Missing the story number → resolve it as above. Missing the criterion number → list the `story-<story-number>-plan-ac-*.md` files on disk, each with its `criteria`, and ask which one to revise. Resolve the criterion number per conventions `### Plan lookup`; no plan → STOP, and name `/a-plan <story-number>`.
 1. Resolve `$EPIC_DIR`.
 
 ## Step 2: Load the owner contract and the artifact
@@ -158,9 +160,9 @@ Report what this revision just made stale. Do not rewrite any of it in this run.
 | `epic-personas.md` | `epic-architecture.md` and every `story-N.md` |
 | `epic-stretch-goals.md` | nothing in the active pipeline, unless a now-versus-later boundary moved |
 | `epic-architecture.md` | every `story-N.md`, its own cascaded assumption rows, and every later stage for this epic |
-| `story-N.md` | that story's `story-N-design.md`, its `story-N-ac-M.md` files, and every later stage for that story |
-| `story-N-design.md` | that story's `story-N-ac-M.md` files, and every later stage for that story |
-| `story-N-ac-M.md` | that chunk's `/a-implement` run, and that story's `a-finish` |
+| `story-N.md` | that story's `story-N-design.md`, its `story-N-plan-ac-M.md` files, and every later stage for that story |
+| `story-N-design.md` | that story's `story-N-plan-ac-M.md` files, and every later stage for that story |
+| `story-N-plan-ac-M.md` | that chunk's `/a-implement` run, and that story's `a-finish` |
 
 Also report, every run:
 1. the artifact's row in `epic-progress.md`; Step 8 refreshes its Status and Updated
@@ -194,11 +196,11 @@ Run this step last, whenever this run wrote a doc header.
 1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
 1. Print its report after this command's own
 
-Then stop.
+A stale artifact from Step 6 that needs a narrow revision → hand off its `/a-edit` line per conventions `## Edit handoff`. One that needs its stage rerun → name the owner command. Then stop.
 
 ## Success Criteria
 
-- [ ] the target resolved to a supported artifact type whose owner command file exists
+- [ ] the target resolved to a supported artifact type whose owner command file exists, inferred from the session where the argument left it unclear
 - [ ] `conventions.md`, and the owner command's Pipeline I/O, `## Success Criteria` and touched sections, were read before the artifact was revised
 - [ ] the owner command's required inputs and followed references were reloaded, or the run stopped with an exact path
 - [ ] the guidance was addressed without broad regeneration

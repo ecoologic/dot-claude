@@ -9,13 +9,13 @@ disable-model-invocation: true
 
 ## Per-chunk procedure
 
-The planning subagent follows this section for ONE chunk, per conventions `## Chunks`. Below, "the criteria" are the chunk's members, and `<lead>` is its lead. It has no access to the main conversation. It NEVER asks the user, NEVER writes `story-<story-number>.md`, and NEVER assigns an assumption ID. It writes only `story-<story-number>-ac-<lead>.md`, per conventions `## Write as you go`.
+The planning subagent follows this section for ONE chunk, per conventions `## Chunks`. Below, "the criteria" are the chunk's members, and `<lead>` is its lead. It has no access to the main conversation. It NEVER asks the user, NEVER writes `story-<story-number>.md`, and NEVER assigns an assumption ID. It writes only `story-<story-number>-plan-ac-<criteria>.md`, per conventions `## Write as you go`.
 
 ### P1: Start the plan
 
 1. Read conventions.md, `story-ac.md`, `story-<story-number>.md`, `story-<story-number>-design.md` and `epic.md`
 1. Extract each criterion from `story-<story-number>.md`'s `## Acceptance Criteria`, verbatim
-1. No plan on disk → create `story-<story-number>-ac-<lead>.md` from the template with `status: draft`
+1. No plan on disk → create `story-<story-number>-plan-ac-<criteria>.md` from the template with `status: draft`
 1. Copy the design's `> Skills:` line into the plan's `> Skills:` line, per conventions `## Skills`
 1. Set the `criteria` header to the chunk's members, per conventions `## Chunks`
 1. Set the `branch` header, per conventions `## Criterion branches`, with an AC slug per conventions `## Selector resolution`. The members changed since the last write → set it again. NEVER change `criteria` or `branch` once the plan is `approved`
@@ -46,6 +46,7 @@ One row per file, with its exact path, marked `create` or `edit`, and one clause
 
 1. Every path comes from `story-<story-number>-design.md`'s `## File Structure`, reconciled with P2
 1. A path the design names that the criteria do not touch stays out; it belongs to another chunk
+1. NEVER list a deploy pin file. `a-finish` plans the bump, per conventions `## Deploy pins`
 1. The design's paths contradict the repo's real conventions → correct the path here, and return it as an assumption row
 1. The design is wrong in a way that changes the chunk's scope → return it as a design gap. NEVER silently plan around it
 

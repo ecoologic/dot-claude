@@ -1,11 +1,11 @@
 ---
-description: "Template: story-N-ac-M.md, the one-chunk implementation plan produced by /a-plan"
+description: "Template: story-N-plan-ac-M.md, the one-chunk implementation plan produced by /a-plan"
 disable-model-invocation: true
 ---
 
 # Plan document template
 
-`story-<story-number>-ac-<lead>.md` lives at `$EPIC_DIR/story-<story-number>-ac-<lead>.md`, beside `story-<story-number>-design.md`. `/a-plan` writes it; `/a-edit plan <story-number> <criterion-number>` revises it, with any member number.
+`story-<story-number>-plan-ac-<criteria>.md` lives at `$EPIC_DIR/story-<story-number>-plan-ac-<criteria>.md`, beside `story-<story-number>-design.md`. `/a-plan` writes it; `/a-edit plan <story-number> <criterion-number>` revises it, with any member number.
 
 One file per chunk, per conventions `## Chunks`, shipped on its own branch and PR, per conventions `## Criterion branches`. `/a-plan` writes one plan per run, and sets `criteria` and `branch` on the first write. `/a-implement` executes it with no access to the story, the design, or the conversation that produced them. `/a-implement` ticks each step, then sets `status: implemented` and `pr` in the header. It appends its findings to this file's `## Findings`.
 

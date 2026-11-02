@@ -16,13 +16,14 @@
 1. When you end a sentence with a link add a space before the period (helps copy the right link)
 1. NEVER run `/simplify, /code-review` on main branch, it's a mistake
 1. ALWAYS call `/rtd` first
+1. A _list_ request should only print a _list_ (not a table) and nothing else
 
 ### Plan mode
 
-1. ALWAYS print the working folder just before EOM (even if repeated somewhere else)
 1. Plan for a rollback/disaster recovery when reasonable (eg: not just git work, but moving cloud files, api/mcp destructive calls etc)
 1. All plans have a clear and specific verification logic list
 1. Mark plan completed right after first implementation finishes (in the plan file too)
+1. Duplications need to be explicitly agreed with the user
 
 ### Before calling `mcp__server__tool`
 
@@ -40,6 +41,7 @@
 ## Security
 
 1. ALWAYS pipe `op item get` through `jq '[.fields[] | {label, type}]'`. For the current 6-digit code, ALWAYS use `op item get <item> --otp`
+1. Consider if secrets might be present in a tool response and in that case pre-emptively reg-ex secrets out
 
 ## Opus model specific
 

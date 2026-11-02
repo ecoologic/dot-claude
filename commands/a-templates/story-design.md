@@ -151,7 +151,7 @@ Per conventions `## Document header`. `status` moves to `approved` only on the u
 | UX Definition | The story has no UI → write `- None` and omit the subsections |
 | UI Sketch | A compact ASCII layout: primary regions, key controls, important content, main affordances. Labels use the story's own terminology. No UI → `- None` |
 | Components | Every existing component carries a real repository path. No UI → `- None` |
-| File Structure | A `tree`-shaped block of the files this story touches. Mark each one `new` or `edit` |
+| File Structure | A `tree`-shaped block of the files this story touches. Mark each one `new` or `edit`. NEVER a deploy pin file, per conventions `## Deploy pins` |
 | New Glossary | Every new class, method, function and constant this design coins. `Example Value` is what it holds or returns, `N/A` for a class |
 | Reuse Opportunities | What already exists that this story uses instead of writing. Every row carries a real path |
 | Extractions | Only an extraction this story itself justifies. NEVER one for hypothetical future use |

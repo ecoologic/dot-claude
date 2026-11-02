@@ -14,9 +14,10 @@ disable-model-invocation: true
 | **In** | `~/.claude/commands/a-templates/conventions.md` | Shared path resolution, selector resolution, and repo conventions |
 | **In/Out** | `$EPIC_DIR/story-<story-number>.md` | The criteria and `## Findings`. Mark findings applied or rejected, and set `status: finished`. NEVER change any other section |
 | **In** | `$EPIC_DIR/story-<story-number>-design.md` | What the story was designed to change |
-| **In/Out** | `$EPIC_DIR/story-<story-number>-ac-*.md` | Every chunk's plan. Read the header, its criterion `branch` included, and `## Findings`. Set `pr`, and mark `## Findings` cells applied or rejected. NEVER change any other section |
+| **In/Out** | `$EPIC_DIR/story-<story-number>-plan-ac-*.md` | Every chunk's plan. Read the header, its criterion `branch` included, and `## Findings`. Set `pr`, and mark `## Findings` cells applied or rejected. NEVER change any other section |
 | **In/Out** | `$EPIC_DIR/epic.md` | Apply the confirmed findings that target it |
-| **In/Out** | `$EPIC_DIR/epic-architecture.md` | Apply the confirmed findings that target it. Bring `## Change Inventory` and `## Story Mapping` in line with what shipped |
+| **In/Out** | `$EPIC_DIR/epic-architecture.md` | Apply the confirmed findings that target it. Bring `## Change Inventory` and `## Story Mapping` in line with what shipped. Plan each `deploy pin` row |
+| **In** | `<dev-root>/<deploy-repo>` | Its `CLAUDE.md` pin format and its current pins, read only |
 | **In/Out** | `<worktree>/CONTEXT.md`, per touched repo | Apply the confirmed term findings, committed on the context branch, per conventions `## Criterion branches` |
 
 ## Skills
@@ -28,6 +29,7 @@ Global skills used in this command, per conventions `## Skills`: `ask-user-quest
 Close ONE story once every chunk is implemented and has a PR. This command should:
 - apply the story's confirmed findings to `epic.md`, `epic-architecture.md`, and each touched repo's `CONTEXT.md`
 - record what the story actually changed against what its design said
+- plan each deploy pin bump the story needs, per conventions `## Deploy pins`
 - set each plan's `pr`
 - remove each criterion worktree, only on the user's confirmation, and only when nothing would be lost
 - mark the story `finished`, and name the next story from `## Story Order`
@@ -44,6 +46,7 @@ Close ONE story once every chunk is implemented and has a PR. This command shoul
 - NEVER renumber a story, per conventions `## Story numbers`. A story-order finding rewrites `## Story Order` only
 - NEVER remove a `CONTEXT.md` entry, and NEVER rename one without the user's explicit approval, per conventions `## Terminology`
 - NEVER write `epic-progress.md` outside Step 10
+- NEVER edit, commit or apply in a deploy repo. A merge there changes a deployed environment, which needs its own consent
 - A revised `approved` doc keeps its status and refreshes `updated`, per conventions `## Document header`
 
 ## Step 1: Resolve required inputs
@@ -56,14 +59,14 @@ Close ONE story once every chunk is implemented and has a PR. This command shoul
 
 Read, with Grep or a ranged Read (stop if any are missing):
 - `$EPIC_DIR/story-<story-number>.md`: its header, `#` title, `## Acceptance Criteria` and `## Findings`
-- every `$EPIC_DIR/story-<story-number>-ac-*.md`: its header and its `## Findings`
+- every `$EPIC_DIR/story-<story-number>-plan-ac-*.md`: its header and its `## Findings`
 
 Check that these exist with Glob, and NEVER read them here:
 - `$EPIC_DIR/story-<story-number>-design.md`
 - `$EPIC_DIR/epic.md`
 - `$EPIC_DIR/epic-architecture.md`
 
-A later step reads one of them only when it needs it, and only the section it names: Step 4 a finding's target section, Step 5 the design's `## File Structure` and `epic-architecture.md`'s `## Change Inventory` and `## Story Mapping`, Step 7 `epic.md`'s `## Story Order`.
+A later step reads one of them only when it needs it, and only the section it names: Step 4 a finding's target section, Step 5 the design's `## File Structure` and `epic-architecture.md`'s `## Change Inventory` and `## Story Mapping`, Step 5b the `deploy pin` rows of `## Change Inventory`, Step 7 `epic.md`'s `## Story Order`.
 
 Gates:
 1. `story-<story-number>.md` reads `status: finished` → report it, and stop. This story is closed
@@ -100,11 +103,11 @@ A yes approves the action only. Steps 4, 6 and 8 still run their own checks, and
 
 Per plan, per repo it touches, run `gh pr list --head <branch> --state all --json number,state` from `<dev-root>/<repo>`. Send every call in ONE message, as parallel Bash calls. Step 1 runs them; this step reuses that output.
 
-1. Set `pr` in each `story-<story-number>-ac-*.md` header: `<repo>#<number>` per repo, comma-separated. One Edit per plan, per conventions `## Document header`. Refresh `updated`
+1. Set `pr` in each `story-<story-number>-plan-ac-*.md` header: `<repo>#<number>` per repo, comma-separated. One Edit per plan, per conventions `## Document header`. Refresh `updated`
 
 ## Step 4: Apply the findings
 
-Use the `## Findings` rows Step 1 read, in `story-<story-number>.md` and in every `story-<story-number>-ac-*.md`. Skip every row already marked, per conventions `## Findings`.
+Use the `## Findings` rows Step 1 read, in `story-<story-number>.md` and in every `story-<story-number>-plan-ac-*.md`. Skip every row already marked, per conventions `## Findings`.
 
 1. Put the remaining rows to the user one at a time: apply, reject with a reason, or leave for later. The user may lift this gate, per conventions `## Bulk approval`
 1. Apply each confirmed row to its target doc, with Edit on the section it names:
@@ -132,6 +135,19 @@ Compare what the story shipped with what `story-<story-number>-design.md` said.
 1. Compare them with the design's `## File Structure`: a file shipped but not designed, a file designed but not shipped, a file whose role changed
 1. Bring `epic-architecture.md`'s `## Change Inventory` and this story's row of `## Story Mapping` in line with what shipped, with Edit on those two sections only. Per conventions `## Single source of facts`, NEVER copy the design into them
 1. No drift → leave both sections as they are, and say so in Step 9
+
+## Step 5b: Plan the deploy pins
+
+Use this story's `## Change Inventory` rows with Type `deploy pin`, per conventions `## Deploy pins`. Step 4 may have added some. No row → skip this step, and say so in Step 9.
+
+Per row:
+1. Read the deploy repo's `CLAUDE.md` for its pin format and its release scheme
+1. Run `git -C <dev-root>/<deploy-repo> fetch origin <default-branch>`. Find the current pin per environment with `git -C <dev-root>/<deploy-repo> grep -n <unit> origin/<default-branch>`
+1. Find the target: the earliest release of the unit that holds the story's merged change, per that release scheme. Get the merge commit with `gh pr view <number> --json mergeCommit -q .mergeCommit.oid`
+1. PR not merged, or no release holds it yet → the bump is pending. Keep the row as it is
+1. Otherwise append `pin <current> → <target>` per environment to the row's Details cell, with one Edit
+
+NEVER write the bump into the deploy repo. Step 9 hands the plan to the user.
 
 ## Step 6: Remove the worktrees
 
@@ -169,9 +185,10 @@ Summarize:
 2. findings applied, rejected, and left, per target doc
 3. `CONTEXT.md` commits, as `<repo> <branch> <7-char sha> <subject>`, and whether they still need a push: `/pr-draft` from that worktree
 4. the drift: files shipped but not designed, designed but not shipped, changed role
-5. each worktree: removed, or kept with its reason and its `git worktree remove` line
-6. each criterion branch: deleted with its merge oid, or kept with its reason
-7. the next story. None left → the epic is complete. Step 10 prints the command to type
+5. each deploy pin: `<deploy-repo> <file> <current> → <target>` per environment, or pending with its reason
+6. each worktree: removed, or kept with its reason and its `git worktree remove` line
+7. each criterion branch: deleted with its merge oid, or kept with its reason
+8. the next story. None left → the epic is complete. Step 10 prints the command to type
 
 Then go to Step 10. NEVER start the next story, and NEVER offer to.
 
@@ -193,6 +210,7 @@ Then stop.
 - [ ] every rejected finding is marked `Rejected on <YYYY-MM-DD>: <reason>`
 - [ ] `CONTEXT.md` changes are committed on the context branch; nothing was pushed, and no hook was skipped
 - [ ] only `## Change Inventory` and this story's `## Story Mapping` row changed for drift in `epic-architecture.md`
+- [ ] every `deploy pin` row of this story is planned or reported pending; no deploy repo changed
 - [ ] no worktree was removed with uncommitted changes, unpushed commits, or without the user's confirmation; no `--force` was used
 - [ ] branches were deleted only in Step 8, after Steps 1–7 went well and the user confirmed; each had its PR merge commit on `origin/<default-branch>`; no context or remote branch was deleted
 - [ ] `story-<story-number>.md` reads `status: finished`, and only its header and its `## Findings` cells changed; in each plan, only the `pr` header and `## Findings` cells changed

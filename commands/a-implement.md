@@ -13,8 +13,8 @@ disable-model-invocation: true
 | --------- | ---- | ----------- |
 | **In** | `~/.claude/commands/a-templates/conventions.md` | Shared path resolution, selector resolution, and repo conventions |
 | **In** | `~/.claude/commands/wt.md` | How the criterion worktree is created, when none exists yet |
-| **In/Out** | `$EPIC_DIR/story-<story-number>-ac-<criterion-number>.md` | The approved plan, the only planning doc this command reads. Read its `branch` header, `> Repos:` and `> Skills:` lines. Tick `## Steps`, add rows to `## Assumptions` and `## Findings`, set the header's `status` and `pr`. NEVER change any other section |
-| **In** | `$EPIC_DIR/story-<story-number>-ac-*.md` | The parent plans' headers only: `status` and `branch` |
+| **In/Out** | `$EPIC_DIR/story-<story-number>-plan-ac-<criteria>.md` | The approved plan, the only planning doc this command reads. Read its `branch` header, `> Repos:` and `> Skills:` lines. Tick `## Steps`, add rows to `## Assumptions` and `## Findings`, set the header's `status` and `pr`. NEVER change any other section |
+| **In** | `$EPIC_DIR/story-<story-number>-plan-ac-*.md` | The parent plans' headers only: `status` and `branch` |
 | **In** | `<repo>/README.md`, `<repo>/CLAUDE.md` (root and package level), `<repo>/CONTRIBUTING.md`, `<repo>/CONTEXT.md`, per touched repo | Existing repo conventions and naming baseline |
 | **Out** | the criterion worktree, per touched repo | Code changes, tests, and commits on the criterion branch |
 
@@ -52,25 +52,25 @@ Implement ONE chunk of acceptance criteria exactly as its approved plan says, th
 - Prefer existing code patterns, file placement conventions, and interfaces over inventing new ones
 - Implementation steps may be story-coherent rather than artificially isolated; if the criterion needs a full table, all story-relevant fields belong in scope
 - Add or update tests when the repo already has a relevant testing pattern and the criterion changes behavior
-- write `story-<story-number>-ac-<criterion-number>.md` as each step settles, per conventions `## Write as you go`
+- write `story-<story-number>-plan-ac-<criteria>.md` as each step settles, per conventions `## Write as you go`
 
 ## Step 1: Resolve required inputs
 
 1. Read `~/.claude/commands/a-templates/conventions.md`. Follow its selector resolution.
 1. `$ARGUMENTS` = `[<story-number>] [<criterion-number>] [details]`. The first integer is the story number, the second is the criterion number; the rest is high-priority guidance for this run.
-1. No story number in `$ARGUMENTS` → resolve it per conventions `## Selector resolution`. Its ask lists the story numbers that have a `story-N-ac-M.md` on disk with `status: approved`.
+1. No story number in `$ARGUMENTS` → resolve it per conventions `## Selector resolution`. Its ask lists the story numbers that have a `story-N-plan-ac-M.md` on disk with `status: approved`.
 1. No criterion number in `$ARGUMENTS` → resolve the lowest lead of a ready plan of that story, per conventions `## Criterion branches`. Report which one that resolved to before continuing. No plan qualifies, and a criterion of the story has no plan, per conventions `### Plan lookup` → STOP. Name `/a-plan <story-number>`.
 1. Resolve the criterion number to its plan, per conventions `### Plan lookup`. No plan → STOP. Name `/a-plan <story-number>`. From here on, `<criterion-number>` is the plan's lead.
 
 Read (stop if any are missing):
-- `$EPIC_DIR/story-<story-number>-ac-<criterion-number>.md`
+- `$EPIC_DIR/story-<story-number>-plan-ac-<criteria>.md`
 - each parent plan named by an `AC <criterion-number>` line of its `### Dependencies`: its header only
 
 Gates, before any code changes:
 1. The plan's header `status` starts with `implemented` → report the plan's `branch` and `pr`, and stop. This criterion is done
 1. The plan's header reads anything but `status: approved` → STOP. Send the user to `/a-plan <story-number>`
-1. The plan carries a row in `## Assumptions` still `open` or `cascaded` → STOP. Report the row and send the user to `/a-edit plan <story-number> <criterion-number> <guidance>`
-1. The plan's `branch` header is `-` or missing → STOP. Send the user to `/a-edit plan <story-number> <criterion-number> <details: set the branch header>`
+1. The plan carries a row in `## Assumptions` still `open` or `cascaded` → STOP. Report the row, and hand off `/a-edit plan <story-number> <criterion-number>` per conventions `## Edit handoff`
+1. The plan's `branch` header is `-` or missing → STOP. Hand off `/a-edit plan <story-number> <criterion-number> set the branch header` per conventions `## Edit handoff`
 1. A parent plan has no `status` starting with `implemented` → STOP. Report that parent, and name `/a-implement <story-number> <parent-criterion-number>` as the command that must run first
 
 Output:
@@ -99,8 +99,8 @@ The plan was written against the main repo. Check that it still holds in the wor
 
 1. A path the plan marks `edit` does not exist → create it only if the repo's conventions confirm the path is correct; otherwise follow the nearest valid convention, and record it as an assumption row in Step 7
 1. A path the plan marks `create` already exists → read it. If part of the criterion is already implemented, reuse it and finish only the missing coverage
-1. A contract in `## Contracts` no longer matches the code → STOP. Report the mismatch and send the user to `/a-edit plan <story-number> <criterion-number> <guidance>`
-1. The plan misses a file or a step the criterion needs → STOP, and send the user to `/a-edit plan <story-number> <criterion-number> <guidance>`. NEVER silently plan around it
+1. A contract in `## Contracts` no longer matches the code → STOP. Report the mismatch, and hand off `/a-edit plan <story-number> <criterion-number>` per conventions `## Edit handoff`
+1. The plan misses a file or a step the criterion needs → STOP, and hand off `/a-edit plan <story-number> <criterion-number>` per conventions `## Edit handoff`. NEVER silently plan around it
 
 ## Step 4: Execute the steps
 
@@ -197,7 +197,7 @@ Then stop.
 - [ ] validation followed conventions `## Validation`, with the `browser` row, when present, last in Chrome
 - [ ] every commit is a working increment on the criterion branch, per conventions `### Committing in a criterion worktree`; nothing was pushed, and no hook was skipped
 - [ ] no code, comment, copy or commit message breaks conventions `## Workflow jargon`
-- [ ] only the plan's `## Steps` ticks, `## Assumptions` and `## Findings` rows and header changed in `story-<story-number>-ac-<criterion-number>.md`; no other planning doc changed
+- [ ] only the plan's `## Steps` ticks, `## Assumptions` and `## Findings` rows and header changed in `story-<story-number>-plan-ac-<criteria>.md`; no other planning doc changed
 - [ ] every assumption this run coined is `verified`, `resolved`, or `invalidated`; none is left `open` or `cascaded`
 - [ ] any incongruity against `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` was appended to the plan's `## Findings`, never applied directly
 - [ ] `status: implemented` is set only after every step ticked, validation passed, and every commit landed, with `pr` set
@@ -210,10 +210,10 @@ When stopping due to a missing, unreadable, or malformed input:
 1. Print the exact absolute path that was checked
 2. Print which step of this command failed (step number and name)
 
-- **`story-<story-number>-ac-<criterion-number>.md` missing** — name `/a-plan <story-number>` as the command that must run first, and stop
+- **`story-<story-number>-plan-ac-<criteria>.md` missing** — name `/a-plan <story-number>` as the command that must run first, and stop
 - **The plan is not `status: approved`** — print its status, name `/a-plan <story-number>`, and stop
-- **An assumption row in the plan is still `open` or `cascaded`** — print the row, and send the user to `/a-edit plan <story-number> <criterion-number> <guidance>`. NEVER settle it here
-- **The plan does not match the worktree** — report exactly what differs, and send the user to `/a-edit plan <story-number> <criterion-number> <guidance>`. NEVER invent a step
+- **An assumption row in the plan is still `open` or `cascaded`** — print the row, and hand off `/a-edit plan <story-number> <criterion-number>` per conventions `## Edit handoff`. NEVER settle it here
+- **The plan does not match the worktree** — report exactly what differs, and hand off `/a-edit plan <story-number> <criterion-number>` per conventions `## Edit handoff`. NEVER invent a step
 - **A worktree has uncommitted changes** — print `git status --porcelain`, and stop. NEVER stash, reset or discard
 - **The base does not resolve, or `git branch` fails** — report the command and its output, and stop
 - **`/wt` fails or the user declines its confirmation** — report the step `wt.md` stopped at, and stop
