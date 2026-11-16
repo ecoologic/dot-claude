@@ -2,6 +2,10 @@
 description: Fold uncommitted work in, squash the branch into the fewest self-contained commits, then rebase onto the default branch
 allowed-tools: Bash, Read, Glob, Grep
 disable-model-invocation: true
+model: sonnet
+effort: medium
+context: fork
+background: false
 ---
 
 # Recommit

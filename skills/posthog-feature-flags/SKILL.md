@@ -38,7 +38,6 @@ STEP 5: Instrument the feature.
   - Add the feature flag code following the platform-specific reference patterns.
   - Use server-side evaluation when possible to avoid UI flicker.
   - Do not alter the fundamental architecture of existing files. Make additions minimal and targeted.
-  - You must read a file immediately before attempting to write it.
 
 ## Reference files
 

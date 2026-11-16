@@ -1,7 +1,7 @@
 ---
 description: Close one story after its last chunk - apply its findings upstream, record drift, remove the criterion worktrees, delete the merged branches
 argument-hint: "[<story-number>] [details]"
-allowed-tools: [Read, Glob, Grep, Write, Edit, Bash, AskUserQuestion, Skill]
+allowed-tools: [Read, Glob, Grep, Write, Edit, Agent, Bash, AskUserQuestion, Skill]
 disable-model-invocation: true
 ---
 
@@ -91,6 +91,7 @@ Find each criterion worktree per conventions `### Criterion worktree lookup`, wi
 1. Run `git -C <dev-root>/<repo> worktree list --porcelain` once per repo, NEVER once per plan. Match every plan's `branch` in that one output
 1. Run `git status --porcelain` once per worktree found. Step 6 reuses it
 1. No entry → record `none` for that plan and repo
+1. Run these lookups in ONE `Agent`, `model: "haiku"`. Pass every plan's `branch` and each repo path. It returns only a table: plan, repo, worktree path or `none`, `git status --porcelain` lines. Why: raw git output stays out of this session's context
 
 Then ask the user once, before Step 3 writes anything. One answer per item:
 1. Step 4: create a context branch and worktree, and run its setup script, per repo with an applied `CONTEXT.md` finding
@@ -131,7 +132,7 @@ Commit every `CONTEXT.md` change in the context worktree. Stage it by exact path
 
 Compare what the story shipped with what `story-<story-number>-design.md` said.
 
-1. Per plan, per repo, list the changed files: `git diff --name-status <fork-point>..HEAD` in its criterion worktree, with the fork point per conventions `## Criterion branches`. A worktree that is `none` → use the plan's merged PR, `gh pr diff <number> --name-only`. Merge the lists
+1. Per plan, per repo, list the changed files: `git diff --name-status <fork-point>..HEAD` in its criterion worktree, with the fork point per conventions `## Criterion branches`. A worktree that is `none` → use the plan's merged PR, `gh pr diff <number> --name-only`. Merge the lists. Run this in ONE `Agent`, `model: "haiku"`, with each worktree, fork point and PR number. It returns only the merged list: status letter and path per line
 1. Compare them with the design's `## File Structure`: a file shipped but not designed, a file designed but not shipped, a file whose role changed
 1. Bring `epic-architecture.md`'s `## Change Inventory` and this story's row of `## Story Mapping` in line with what shipped, with Edit on those two sections only. Per conventions `## Single source of facts`, NEVER copy the design into them
 1. No drift → leave both sections as they are, and say so in Step 9
@@ -139,6 +140,8 @@ Compare what the story shipped with what `story-<story-number>-design.md` said.
 ## Step 5b: Plan the deploy pins
 
 Use this story's `## Change Inventory` rows with Type `deploy pin`, per conventions `## Deploy pins`. Step 4 may have added some. No row → skip this step, and say so in Step 9.
+
+Run items 1–4 for every row in ONE `Agent`, `model: "sonnet"`. Pass each row, the deploy repo paths, and the PR numbers. It returns only a table: row, environment, current pin, target or `pending` with the reason. Item 5 stays here.
 
 Per row:
 1. Read the deploy repo's `CLAUDE.md` for its pin format and its release scheme
@@ -174,6 +177,8 @@ Once per plan, per repo it touches, check its criterion branch. A failed check �
 1. Run `git -C <dev-root>/<repo> fetch origin <default-branch>`, once per repo
 1. `git -C <dev-root>/<repo> merge-base --is-ancestor <oid> origin/<default-branch>` succeeds. This proves the work is on the default branch
 
+Run checks 2–5 in ONE `Agent`, `model: "haiku"`, with each branch, repo and PR number. It returns only a table: branch, repo, pass or the failed check and why. NEVER let it delete a branch.
+
 Then:
 1. The user said no to deletion in Step 2 → keep them all
 1. Approved → run `git -C <dev-root>/<repo> branch -D <branch>` per row. `-D` is safe after the check above; `-d` refuses a squash-merged branch
@@ -196,7 +201,7 @@ Then go to Step 10. NEVER start the next story, and NEVER offer to.
 
 Run this step last, whenever this run wrote a doc header.
 
-1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Dispatch ONE `Agent`, `model: "sonnet"`, with this prompt, the slug filled in: "Read `~/.claude/commands/a-check.md` and follow it literally, with `<epic-slug>` as its `$ARGUMENTS`. Return only its `## Report`." Why: its reads stay out of this session's context
 1. Print its report after this command's own
 
 Then stop.

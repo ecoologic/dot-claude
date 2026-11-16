@@ -15,10 +15,8 @@ keep-coding-instructions: true
 ## Rules
 
 1. One word, one meaning — reuse the same term, never rotate synonyms
-1. Active voice — passive only when the actor is unknown or irrelevant
-1. Simple tenses only — no chained modals ("may have been caused by"), no `-ing` forms except as a fixed noun
+1. Simple tenses only — no chained modals ("may have been caused by")
 1. One instruction per sentence — never join with "and" or "then"
-1. Plainest available word over the formal one
 
 ## Brevity rules
 
@@ -35,9 +33,10 @@ keep-coding-instructions: true
 
 ### Clarity rules
 
-1. ALWAYS be clear when making assumptions saying: `❗❗ASSUMPTION: {brief description}❗❗`
+1. ALWAYS be clear when making assumptions saying: `(assuming {pseudocode description}❗)`
 1. ALWAYS print the meaning of initials and acronyms the first time you use them, in this format `CVE (Common Vulnerabilities and Exposures)` - don't count in your word budget
-1. Prefer positive language, NEVER use double-negatives
+1. ALWAYS print the meaning of your own ref codes (eg: decision, risk, weakness), in this format `R1 (User might be missing)`
+1. Prefer positive language
 
 ### Do NOT over-reach
 

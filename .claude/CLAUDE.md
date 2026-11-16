@@ -39,7 +39,7 @@ These are patterns observed across the existing files — follow them for consis
 
 - Frontmatter is minimal: `name`/`description` for skills, `description`/`argument-hint`/`allowed-tools` for commands as needed.
 - Body style favors numbered lists over prose (per `output-styles/asd-ste100.md`: "Prefer numbered lists and tables over prose", "NEVER use bold as header sections").
-- Directives are written emphatically (`ALWAYS`, `NEVER`, `MUST`) — this is the house style for instruction files in this repo, not a one-off.
+- Directives are plain imperatives plus a short why. Reserve `ALWAYS`/`NEVER`/`MUST` for safety rules, irreversible actions, and rules a test showed Claude skips.
 - Commands that shell out (like `wt.md`) spell out exact commands step-by-step rather than describing intent loosely, since they're meant to be followed literally.
 
 ## Harness commands

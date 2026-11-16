@@ -113,7 +113,7 @@ Print the sizer table, then the pick, then END the turn:
 Chunk: <criteria>; LOC: <total>; branch: <branch>
 ```
 
-The user accepts, changes the members, or says "ask", per the `ask-user-question` skill. The lead NEVER changes.
+The user accepts, changes the members, or picks in the dialog, per the `ask-user-question` skill. The lead NEVER changes.
 
 ## Step 2: Plan the chunk
 
@@ -139,7 +139,7 @@ It follows `## Critic checks`, and returns proposals only. It edits nothing.
 
 Triage every critic proposal, then every design gap and open question the planner returned, per the `ask-user-question` skill:
 1. A plan fix that a repo convention, a skill or the design settles, or that one edit reverses → accept it without a question. Log it in the skill's table
-1. A design change, a design gap, a story change, or an open question → important. Explain it per the skill, then ask
+1. A design change, a design gap, a story change, or an open question → important. Ask per the skill
 1. The user vetoes a logged row by its number → treat it as rejected
 
 Route each accepted item:
@@ -205,7 +205,7 @@ Each proposal returns: the check number, the affected criteria, the problem, the
 
 Run this step last, whenever this run wrote a doc header.
 
-1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Dispatch ONE `Agent`, `model: "sonnet"`, with this prompt, the slug filled in: "Read `~/.claude/commands/a-check.md` and follow it literally, with `<epic-slug>` as its `$ARGUMENTS`. Return only its `## Report`." Why: its reads stay out of this session's context
 1. Print its report after this command's own
 
 Then stop.

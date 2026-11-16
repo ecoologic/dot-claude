@@ -8,7 +8,7 @@ description: MUST use when creating, editing, splitting or reviewing a Claude Co
 ## House rules (apply to every file)
 
 1. ALWAYS keep each `.md` file at max 100 lines. Split into `references/` when longer. Short files load fast and stay readable
-1. ALWAYS write directives as ALWAYS/NEVER/MUST plus a short why. The why lets Claude handle edge cases
+1. Write each directive as a plain imperative plus a short why. The why lets Claude handle edge cases. Reserve ALWAYS/NEVER/MUST for safety rules, irreversible actions, and rules a test showed Claude skips
 1. Put the key rules at the top of `SKILL.md`. Compaction keeps only the first 5,000 tokens of an invoked skill
 1. NEVER commit in `~/.claude`. The user manages its git
 1. ALWAYS ask every permission the file names or implies in ONE ask at the start, before the first write. Why: the run then needs no mid-run yes

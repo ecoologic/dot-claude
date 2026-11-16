@@ -1,7 +1,7 @@
 ---
 description: Break down an idea into personas and actionable user stories
 argument-hint: "<epic-slug> [details]"
-allowed-tools: [Read, Glob, Grep, Write, Edit, AskUserQuestion, Skill, Bash(git rev-parse:*), Bash(date:*), Bash(git symbolic-ref:*), Bash(git branch:*)]
+allowed-tools: [Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Skill, Bash(git rev-parse:*), Bash(date:*), Bash(git symbolic-ref:*), Bash(git branch:*)]
 disable-model-invocation: true
 ---
 
@@ -65,16 +65,6 @@ Treat each inconsistency independently:
 > _As a_ [role] \
 > _I want_ [action] \
 > _So that_ [benefit]
-
-## What Is A User Story
-
-> A user story is a short, plain-language description of a capability told from the perspective of someone who uses the system, not someone who builds it. It follows this structure:
->
-> _As a_ [persona] \
-> _I want_ [goal] \
-> _So that_ [benefit]
->
-> It describes what the user can do and why it matters, never how it is implemented. Each story should be small enough to complete in a single iteration, deliver standalone value, and be independently testable. The written story is a placeholder for a conversation, not a full specification. Good stories follow the INVEST criteria: Independent, Negotiable, Valuable, Estimable, Small, and Testable.
 
 ## What A User Story Is Not
 
@@ -240,7 +230,7 @@ On the user's approval, Edit `epic.md`'s header to `status: approved`, per conve
 
 Run this step last, whenever this run wrote a doc header.
 
-1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Dispatch ONE `Agent`, `model: "sonnet"`, with this prompt, the slug filled in: "Read `~/.claude/commands/a-check.md` and follow it literally, with `<epic-slug>` as its `$ARGUMENTS`. Return only its `## Report`." Why: its reads stay out of this session's context
 1. Print its report after this command's own
 
 Then stop.

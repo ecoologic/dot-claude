@@ -182,7 +182,7 @@ Then go to Step 11. Its report names the next command. NEVER start the next chun
 
 Run this step last, whenever this run wrote a doc header.
 
-1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Dispatch ONE `Agent`, `model: "sonnet"`, with this prompt, the slug filled in: "Read `~/.claude/commands/a-check.md` and follow it literally, with `<epic-slug>` as its `$ARGUMENTS`. Return only its `## Report`." Why: its reads stay out of this session's context
 1. Print its report after this command's own
 
 Then stop.

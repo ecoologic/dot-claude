@@ -21,7 +21,7 @@
 
 1. A standalone skill suffices for personal or project use
 1. Use a plugin to ship several skills, agents, hooks or MCP servers as one versioned unit
-1. Skills do not sync across claude.ai, the API and Claude Code. Git is the source of truth
+1. claude.ai skills appear in `~/.claude/skills/synced/`, which git ignores. Git is the source of truth for the skills you author
 
 ## Plugin packaging
 

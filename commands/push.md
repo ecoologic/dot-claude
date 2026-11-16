@@ -2,6 +2,8 @@
 description: Fetch, rebase onto main, sign every commit, then push the current branch; an Opus subagent resolves rebase conflicts
 allowed-tools: Bash, Agent
 model: haiku
+context: fork
+background: false
 ---
 
 # Push
@@ -10,8 +12,7 @@ Push the current branch. ALWAYS follow the order: fetch, rebase, ensure all comm
 
 ## Chat budget
 
-1. ALWAYS keep the chat output of the whole run at max 50 words, progress lines included. Why: the user reads only the result
-1. NEVER narrate steps between tool calls
+1. Print only the final report. Why: the user reads only the result
 1. Success → the last line is exactly `everything committed`
 
 ## Implementation Steps

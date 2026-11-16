@@ -1,10 +1,12 @@
 ---
 description: Push the current branch, then open a draft PR or update the existing one, following the repo template
-argument-hint: "[--base <branch>]"
+argument-hint: "[<ISSUE-KEY>] [--base <branch>]"
 allowed-tools: Bash, Read, Glob, Grep, Agent
-model: haiku
-effort: xhigh
+model: sonnet
+effort: medium
 disable-model-invocation: true
+context: fork
+background: false
 ---
 
 # Draft Pull Request
@@ -13,8 +15,7 @@ Push the current branch with `/push`. Then open a draft PR (Pull Request), or up
 
 ## Chat budget
 
-1. ALWAYS keep the chat output of the whole run at max 50 words, progress lines included. Why: the user reads only the result
-1. NEVER narrate steps between tool calls
+1. Print only the final report. Why: the user reads only the result
 1. The last line is the PR URL plus `(created)` or `(updated)`. No PR exists → exactly `not-created`
 
 ## Implementation Steps
@@ -37,7 +38,7 @@ REPO="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
 4. `.github/PULL_REQUEST_TEMPLATE.md` is missing → STOP
 5. `BASE_BRANCH`: the value after `--base` in `$ARGUMENTS`, else `DEFAULT_BRANCH`. `git rev-parse --verify "origin/$BASE_BRANCH"` fails → STOP
 6. `BASE_BRANCH` is not `DEFAULT_BRANCH` and `gh pr list --head "$BASE_BRANCH" --state merged --json number` prints a PR → STOP. The branch needs a rebase onto `DEFAULT_BRANCH`
-7. `ISSUE_KEY`: the key at the start of `BRANCH`, eg `PROP-5335-foo`, `PROP-5335/foo`, `prop-5335_foo` all give `PROP-5335`. Empty output → the one issue key the user named for this work in the conversation. Else none
+7. `ISSUE_KEY`: the key at the start of `BRANCH`, eg `PROP-5335-foo`, `PROP-5335/foo`, `prop-5335_foo` all give `PROP-5335`. Empty output → the first token of `$ARGUMENTS` that matches `^[A-Z][A-Z0-9]+-[0-9]+$` case-insensitively, uppercased. Else none. Why: this command runs in an isolated context without chat history
 
 ```bash
 echo "$BRANCH" | grep -oiE '^[A-Z][A-Z0-9]+-[0-9]+([/_-]|$)' | grep -oiE '^[A-Z][A-Z0-9]+-[0-9]+' | tr a-z A-Z
@@ -120,13 +121,9 @@ CREATE TABLE exports (id uuid PRIMARY KEY, user_id uuid NOT NULL);
 ```
 ````
 
-### 6. Diagram when large (skip)
+### 6. Diagram
 
-We currently have a service for this step; DON'T DRAW ANY UML. Move to the next now.
-
-1. The design section: the template section whose comment asks for diagrams. `LIMIT`: the diff size its comment sets, else 300. `DIFF_TOTAL` of `LIMIT` or less → skip
-2. Call the `Agent` tool ONCE, `subagent_type: "uml-diagram"`, mode `pr`. Pass `REPO`, `SHA="$(git rev-parse HEAD)"`, `BRANCH`, `BASE_BRANCH` as `DEFAULT_BRANCH`, the TLDR, and the design section's comment verbatim
-3. Paste its `### Changes` section VERBATIM at the end of the design section, else as the last description subsection. Undiagrammable → omit it
+Skip this step: draw no diagram. Why: a separate service adds the PR diagrams.
 
 ### 7. Fill the rest of the template
 

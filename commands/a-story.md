@@ -87,7 +87,7 @@ UI references: <list or none>
 `story-<story-number>.md` exists and its `status` is neither `approved` nor `finished` (`draft`, `blocked`, or no header at all) → bring it current, then resume:
 1. No header → add one now: `status: draft`, `issue-key` from Step 1, and `updated` from `date`. A header without `issue-key` → Edit it in, per conventions `## Document header`
 2. `status: blocked` → Edit it back to `draft`
-3. A heading still carrying the pre-rename findings name → Edit it to `## Findings`, keeping its existing rows
+3. A `## Upstream Findings` heading → Edit it to `## Findings`, keeping its existing rows
 4. `## Acceptance Criteria` empty → go to Step 2, keeping any `## Findings` and `## Assumptions` rows already there; add to them, never duplicate one
 5. `## Acceptance Criteria` holds at least one criterion → print them and ask the user, per the `ask-user-question` skill, whether to continue drafting at the next number (→ Step 3) or treat the list as already locked
 6. List locked and a row in `## Assumptions` is still `open` → go to Step 4
@@ -171,7 +171,7 @@ On approval, Edit the header's `status` to `approved`, per conventions `## Docum
 
 Run this step last, whenever this run wrote a doc header.
 
-1. Read `~/.claude/commands/a-check.md`. Follow it with this epic's slug as its `$ARGUMENTS`. Skip its read of `conventions.md`; this command already read it
+1. Dispatch ONE `Agent`, `model: "sonnet"`, with this prompt, the slug filled in: "Read `~/.claude/commands/a-check.md` and follow it literally, with `<epic-slug>` as its `$ARGUMENTS`. Return only its `## Report`." Why: its reads stay out of this session's context
 1. Print its report after this command's own
 
 Then stop.

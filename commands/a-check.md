@@ -1,15 +1,19 @@
 ---
 description: Tick epic-progress.md from the doc headers, then print the next a-command to run
 argument-hint: "[<epic-slug>]"
-allowed-tools: [Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(git rev-parse:*), Bash(date:*), Bash(git symbolic-ref:*), Bash(git branch:*)]
+allowed-tools: [Read, Glob, Grep, Write, Edit, Bash(git rev-parse:*), Bash(date:*), Bash(git symbolic-ref:*), Bash(git branch:*)]
 disable-model-invocation: true
+context: fork
+model: sonnet
+effort: low
+background: false
 ---
 
 # Check the epic progress
 
 Tick `epic-progress.md` from the doc headers on disk, then print the next command. Never run a stage. `/a-epic` owns the epic and its story list; this command never creates them.
 
-Every `a-*` command that writes a doc header reads this file as its last step, and follows it. The user also runs it by hand. Every run is idempotent: it rebuilds each row from the headers, so a run fixes what an earlier or a parallel run missed.
+Every `a-*` command that writes a doc header runs this file in a subagent as its last step. The user also runs it by hand. Both run in an isolated context without chat history: read every input from disk. Every run is idempotent: it rebuilds each row from the headers, so a run fixes what an earlier or a parallel run missed.
 
 ## Core rules
 
@@ -23,9 +27,9 @@ Every `a-*` command that writes a doc header reads this file as its last step, a
 
 ## Step 0: Resolve the epic
 
-1. Read `~/.claude/commands/a-templates/conventions.md`, unless the caller already read it. Resolve the epic slug per conventions `## Selector resolution`'s "every other `a-*` command" row. Run from the main repo or a worktree, per `## Where a command runs`
+1. Read `~/.claude/commands/a-templates/conventions.md`. Resolve the epic slug per conventions `## Selector resolution`'s "every other `a-*` command" row. Run from the main repo or a worktree, per `## Where a command runs`
 1. `$ARGUMENTS` = `[<epic-slug>]`. A caller passes its own epic slug
-1. No slug resolves → stop and ask. NEVER guess, NEVER create `$EPIC_DIR`
+1. No slug resolves → stop. Report the candidate slugs and `/a-check <epic-slug>`. NEVER guess, NEVER create `$EPIC_DIR`. Why: this isolated context cannot ask the user
 1. `$EPIC_DIR/epic.md` is missing → stop. `/a-epic` has not produced its output yet
 
 ## Step 1: Seed or extend `epic-progress.md`
