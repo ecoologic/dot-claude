@@ -1,174 +1,104 @@
 ---
-description: Simplify, then review with fixes, one implemented chunk of acceptance criteria on its criterion branch, then ready it for push
-argument-hint: "[<story-number>] [<criterion-number>] [details]"
-allowed-tools: [Read, Glob, Grep, Edit, Bash, Agent, AskUserQuestion, Skill]
+description: Tick epic-progress.md from the doc headers, then print the next a-command to run
+argument-hint: "[<epic-slug>]"
+allowed-tools: [Read, Glob, Grep, Write, Edit, Bash(git rev-parse:*), Bash(date:*), Bash(git symbolic-ref:*), Bash(git branch:*)]
 disable-model-invocation: true
+context: fork
+model: sonnet
+effort: low
+background: false
 ---
 
-# Criterion Check
+# Check the epic progress
 
-### Pipeline I/O
+Tick `epic-progress.md` from the doc headers on disk, then print the next command. Never run a stage. `/a-epic` owns the epic and its story list; this command never creates them.
 
-| Direction | File | Description |
-| --------- | ---- | ----------- |
-| **In** | `~/.claude/commands/a-templates/conventions.md` | Shared path resolution, selector resolution, and repo conventions |
-| **In/Out** | `$EPIC_DIR/story-<story-number>-ac-<criterion-number>.md` | The implemented plan, the only planning doc this command writes. Read its header, `> Skills:` line, `### Dependencies`, `## Verification` and `## Out Of Scope`. Append to the header's `status` and to `## Findings` only. NEVER change any other section |
-| **In** | `$EPIC_DIR/story-<story-number>-ac-*.md` | The parent plans' headers, for the base; every plan's header, for the next ready criteria |
-| **Out** | the criterion worktree, per touched repo | The fixes `simplify` and `code-review` apply, their commits on the criterion branch, and the rebase before push |
+Every `a-*` command that writes a doc header runs this file in a subagent as its last step. The user also runs it by hand. Both run in an isolated context without chat history: read every input from disk. Every run is idempotent: it rebuilds each row from the headers, so a run fixes what an earlier or a parallel run missed.
 
-## Skills
+## Core rules
 
-Global skills used in this command, per conventions `## Skills`: `simplify` in Step 3, `code-review` in Step 4, `run` and `claude-in-chrome` for the `browser` row in Step 5, `ask-user-question` for every question asked to the user.
+1. `epic-progress.md` is the state. Read it first, then seed or extend it, editing it row by row, section by section — NEVER rewrite the whole file, except the one-time legacy migration, per the template's `## Legacy matrix`
+1. `a-check` is the only writer of `epic-progress.md`. A caller writes it only by following this file
+1. An `Edit` fails because the file changed since its read → a parallel run wrote it. Read it again, then redo Step 2. NEVER overwrite it with `Write`
+1. Every write to `epic-progress.md` refreshes its own `updated` header, per conventions `## Document header`
+1. Tick a row only when Step 2 sets a Status that ticks it, per the Done rule in the template's `## Columns`, or when seeding the `a-epic` row per its `## Legacy matrix`. NEVER a hash, a SHA, or any other manufactured evidence
+1. A doc's `status: approved` means the user approved the doc, per conventions `## Document header` — NEVER that its code exists or its criteria pass. Only a ticked `a-implement` or `a-finish` row records delivery. NEVER report an `approved` story or design as delivered
+1. A legacy `a-check <n-m>` row is the retired code-review stage, history only. It is not this command. NEVER gate on it, NEVER print it as the next command
 
-Read the repo skills the plan's `> Skills:` line lists, per conventions `## Skills`. A skill about coding or testing applies to the fixes Steps 3 and 4 make.
+## Step 0: Resolve the epic
 
-## Purpose
+1. Read `~/.claude/commands/a-templates/conventions.md`. Resolve the epic slug per conventions `## Selector resolution`'s "every other `a-*` command" row. Run from the main repo or a worktree, per `## Where a command runs`
+1. `$ARGUMENTS` = `[<epic-slug>]`. A caller passes its own epic slug
+1. No slug resolves → stop. Report the candidate slugs and `/a-check <epic-slug>`. NEVER guess, NEVER create `$EPIC_DIR`. Why: this isolated context cannot ask the user
+1. `$EPIC_DIR/epic.md` is missing → stop. `/a-epic` has not produced its output yet
 
-Check ONE implemented chunk of acceptance criteria, once the user has verified it, on its criterion branch. This command should:
-- run `simplify` on the criterion branch, validate the targeted rungs, and commit
-- run `code-review high --fix` on the criterion branch, validate the full ladder, and commit
-- append `simplified`, then `reviewed`, to the plan's `status`
-- record any incongruity against `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` as a finding
-- rebase onto the default branch once the parent chunk has merged, per conventions `## Criterion branches`
+## Step 1: Seed or extend `epic-progress.md`
 
-## Rules
+Read `~/.claude/commands/a-templates/epic-progress.md` and follow its `## Row shape`, `## Mutability`, and `## Legacy matrix` exactly.
 
-- NEVER check a criterion whose plan `status` does not start with `implemented`
-- NEVER switch branch, and NEVER create a worktree. The criterion worktree already exists
-- NEVER broaden scope into unrelated cleanup, opportunistic refactors, or another acceptance criterion
-- NEVER apply a fix that breaks a line of the plan's `## Out Of Scope`
-- Run only the plan's `## Verification` rows, see Step 5
-- Follow conventions `## Workflow jargon` in every comment, copy line, commit message and committed text
-- NEVER read or write `story-<story-number>.md` or `story-<story-number>-design.md`. The plan carries everything this command needs
-- NEVER write `epic.md`, `epic-architecture.md`, `epic-progress.md`, or a repo's `CONTEXT.md`; append the finding to the plan's `## Findings` instead, per conventions `## Findings`
-- NEVER auto-chain into the next criterion, and NEVER offer to
+1. `$EPIC_DIR/epic-progress.md` is missing → create it from the template, seeded per `## Row shape`
+1. It exists and is legacy, per the template's `## Legacy matrix` → migrate it into the new shape on this write, once
+1. It exists and is current shape → read it whole, then apply every `## Row shape` and `## Mutability` rule that now applies
 
-## Step 1: Resolve required inputs
+## Step 2: Reconcile against disk
 
-1. Read `~/.claude/commands/a-templates/conventions.md`. Follow its selector resolution.
-1. `$ARGUMENTS` = `[<story-number>] [<criterion-number>] [details]`. The first integer is the story number, the second is the criterion number; the rest is high-priority guidance for this run, passed to both skills.
-1. No story number in `$ARGUMENTS` → resolve it per conventions `## Selector resolution`.
-1. No criterion number in `$ARGUMENTS` → resolve the lowest lead of that story whose plan `status` starts with `implemented` and does not end with `reviewed`. Report which one that resolved to before continuing. No plan qualifies, and a criterion of the story has no plan, per conventions `### Plan lookup` → STOP. Name `/a-plan <story-number>`.
-1. Resolve the criterion number to its plan, per conventions `### Plan lookup`. No plan → STOP. Name `/a-plan <story-number>`. From here on, `<criterion-number>` is the plan's lead.
+1. Every row's Artefact is a doc (`epic.md`, `epic-architecture.md`, `story-N.md` for the `a-story` and `a-finish` rows, `story-N-design.md`, `story-N-plan-ac-M.md` for the `a-plan` and `a-implement` rows, a legacy `a-check` row and a legacy `a-plan <n-m>` row, every `story-N-plan-ac-*.md` for an `a-plan <n>` row of the earlier shape) → read every header with ONE Grep tool call: path `$EPIC_DIR`, glob `*.md`, pattern `^((updated|status|criteria|branch|pr):|# |### Criterion )`, output mode `content`, with line numbers. Each line carries its file name
+1. Take each file's first match per key, within its first 7 lines. A later key match is body text. Exception: the `### Criterion <m>` lines of `story-N.md` list the story's criteria, wherever they sit
+1. Resolve each criterion to its plan per conventions `### Plan lookup`, from the `criteria` matches
+1. A file whose only match is its `#` title has no header. A file with no match is missing from disk
+1. NEVER Read an artefact here, NEVER run Bash `head` or `grep`, NEVER `shasum`
+1. The header's `updated` matches the row's Updated cell → the row is current, leave Status and Updated alone
+1. It differs, or the row has no Updated yet → copy `status` and `updated` from the header into the row
+1. No header at all → the artefact is legacy: Status becomes `legacy`, Updated `-`. Keep any tick the row already had; NEVER newly tick a legacy row
+1. The artefact is missing from disk → leave the row `[ ]`, Status and Updated unchanged
+1. Branch comes from a header, once it sets one: an `a-implement` row, or a legacy `a-check` row, copies its plan's `branch`; every other row keeps `-`
+1. Tick a row `[x]` only when its refreshed Status ticks it, per the Done rule in the template's `## Columns`. NEVER downgrade or remove a tick already present
+1. A row refreshed or newly ticked here triggers its `## Row shape` appends. Append those rows, then reconcile them too
+1. Repeat against that same Grep output until a pass changes nothing further. NEVER grep again in this step
 
-Read (stop if any are missing):
-- `$EPIC_DIR/story-<story-number>-ac-<criterion-number>.md`: its header, `> Skills:` line, `### Dependencies`, `## Verification` and `## Out Of Scope`
-- each parent plan named by an `AC <criterion-number>` line of its `### Dependencies`: its header only
+## Step 3: Find the next stage
 
-Gates, before any change:
-1. `status` is `implemented, simplified, reviewed` → skip Steps 3 to 7. Only the rebase, Step 8, runs
-1. `status` is `implemented, simplified` → skip Step 3
-1. `status` does not start with `implemented` → STOP. Send the user to `/a-implement <story-number> <criterion-number>`
+1. Read the completion matrix top to bottom, skipping legacy `a-check` rows. The first row with `[ ]` is the next stage
+1. That row is `a-epic` → read `epic.md`'s header: `status: draft` → the next command is `/a-epic <slug>`; headerless (legacy) → the next command is `/a-edit epic <details: add the document header>`. Write `## Blocked` in `epic-progress.md`: the `a-epic` row, the exact reason, and that command. Leave every tick alone. Go to Step 4
+1. Every row ticked, legacy `a-check` rows aside, and `## Story Order` has no story left without rows → the epic is complete
+1. Every row ticked, legacy `a-check` rows aside, but a story remains in `## Story Order` → append that story's `a-story` row per the template's `## Row shape`, and take it as the next stage
+1. Any case but the `a-epic` one → empty `## Blocked` if it holds an earlier gate. Go to Step 4
 
-Output:
-```text
-Plan: <the plan's # title>
-Branch: <branch>
-Status: <status>
-Next: <simplify | code-review | rebase>
-```
+## Step 4: Append findings
 
-## Step 2: Enter the criterion worktree
+Append one line per finding this run produced to `epic-progress.md`'s `## Findings`, newest last, per the template's `## Shape`: any drift Step 2 found, a legacy migration Step 1 performed, any row refreshed, and any other anomaly this run hit. Nothing new this run → leave `## Findings` unchanged.
 
-Find each criterion worktree per conventions `### Criterion worktree lookup`.
+## Step 5: Report the next command
 
-1. No entry → STOP. Report the branch, and send the user to `/a-implement <story-number> <criterion-number>`
-1. The fork point is per conventions `## Criterion branches`. On a stacked branch, the parent criterion's commits stay out of every range below
+Print the exact command to type next, from the first unticked row of Step 3, then stop. Render its Stage cell as a slash command: prefix `/`, and a hyphenated number pair (story-criterion) becomes two space-separated numbers — `a-implement 3-1` renders as `/a-implement 3 1`. A legacy `a-plan <n-m>` row renders as `/a-edit plan <n> <m>` when its plan exists, else `/a-plan <n>`.
 
-From here on, every Read and Edit uses an absolute path inside the worktree. Every Bash command runs with the worktree as its working directory.
+| Next unticked row | Print |
+| --- | --- |
+| `a-epic` (always a gate, per Step 3) | `/a-epic <slug>` when `epic.md` is `draft`, or `/a-edit epic <details: add the document header>` when it is legacy |
+| `a-story <n>` | `/clear`, `/a-story <n>`, with `<n>` read from the row's Stage cell, never `<previous> + 1` |
+| `a-design <n>` | `/a-design <n>` |
+| `a-plan <n>` | `/clear`, then `/a-plan <n>` from the main repo root |
+| `a-implement <n-m>` whose criterion has no plan, per conventions `### Plan lookup`. This row wins over the `a-implement` row below | the print of the `a-plan <n>` row above |
+| `a-implement <n-m>` | every ready criterion's `/a-implement <n> <m>`, per conventions `## Criterion branches`, one session each |
+| `a-finish <n>` | `/clear`, then `/a-finish <n>` from the main repo root |
+| none — every row ticked and `## Story Order` is exhausted | nothing to run; report the epic complete |
 
-## Step 3: Simplify
+## Important notes
 
-Invoke the `simplify` skill in each worktree. Its target is the criterion branch's changes since the fork point. Pass the plan's `## Out Of Scope` list and this run's guidance as its arguments.
+1. NEVER infer the next story by incrementing the last one; per conventions `## Story numbers`, `## Story Order` is the only sequence
+1. NEVER edit any doc but `epic-progress.md`
+1. Per conventions `## Git`: the user commits `$PLANNING_ROOT` by hand; `a-check` never commits
 
-1. Validate the targeted rungs, per Step 5
-1. Commit, per Step 6. No change → no commit
-1. Append `, simplified` to the plan's `status`, with one Edit, per conventions `## Document header`. Refresh `updated`
+## Report
 
-## Step 4: Review with fixes
-
-Invoke the `code-review` skill in each worktree, with `high --fix` and the criterion branch's changes since the fork point as its target. Pass the plan's `## Out Of Scope` list and this run's guidance.
-
-1. A finding the skill did not fix → report it in Step 9. NEVER fix it outside the skill's own pass
-1. Validate the full ladder, per Step 5
-1. Commit, per Step 6. No change → no commit
-1. Append `, reviewed` to the plan's `status`, with one Edit, per conventions `## Document header`. Refresh `updated`
-
-## Step 5: Validate
-
-Validate per conventions `## Validation`. Its summary step is Step 9. The calling step names the scope:
-
-1. Targeted: the first two rungs only, the targeted tests and the targeted lint, format, or type checks
-1. Full: every rung, the `browser` row last. It runs once per change set: after `code-review`, and after a rebase that changed files
-
-A failure a skill's fix caused → revert that fix only, rerun, and report it in Step 9.
-
-## Step 6: Commit
-
-1. Commit in each worktree with changes, on the criterion branch only
-1. Commit per conventions `### Committing in a criterion worktree`
-1. Stage every file the skill changed
-
-## Step 7: Record findings
-
-A fix or a review finding may show what `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` should eventually reflect. NEVER write any of those three files from this command.
-
-Append each finding to the plan's `## Findings` section instead, per conventions `## Findings`. NEVER touch another section of the plan in this step.
-
-## Step 8: Rebase before push
-
-Once per worktree, rebase per conventions `## Criterion branches`' rebase-before-push rule.
-
-1. Before the rebase, record the old tip: `git rev-parse HEAD`
-1. A rebase ran → run `git diff --stat <old-tip> HEAD`
-1. It lists a file → validate the full ladder, per Step 5
-1. It lists nothing → skip validation. Report it in Step 9
-1. A conflict → `status` keeps `reviewed`; this step reruns on the next `/a-check`
-
-Record the base per worktree for Step 9.
-
-## Step 9: Present to user
-
-Summarize:
-1. what `simplify` changed, per worktree, or `nothing`
-2. what `code-review` fixed, and every finding it left unfixed
-3. the `browser` result first, with the GIF path, or why it did not run. Then the validation result, per `## Verification` row, every rung skipped, and every fix reverted
-4. the commits, as `<repo> <7-char sha> <subject>`
-5. the plan's `status`
-6. findings appended to the plan
-7. the rebase, and the base, per worktree
-
-Then name the next commands, in each worktree: `/draft-pr`, or `/draft-pr --base <parent-branch>` when the base is the parent branch, then `/security-review` (optional). Then `/clear`, and the first match:
-1. A ready plan, per conventions `## Criterion branches` → `/a-implement <story-number> <lead>` for each, one session each
-1. A criterion of the story has no plan, per conventions `### Plan lookup` → `/a-plan <story-number>` from the main repo root
-1. Every plan is `implemented, simplified, reviewed` → `/a-finish <story-number>` from the main repo root
-
-Then stop. NEVER start them, and NEVER offer to.
-
-## Success Criteria
-
-- [ ] the plan's `status` started with `implemented` when this command started
-- [ ] `simplify` ran before `code-review`, and each ran on the criterion branch's changes since the fork point, in its existing worktree
-- [ ] no worktree was created, and no branch was switched
-- [ ] validation followed conventions `## Validation`: only the targeted rungs after `simplify`; the full ladder after `code-review`, the `browser` row, when present, last in Chrome
-- [ ] every commit is on the criterion branch, per conventions `### Committing in a criterion worktree`; nothing was pushed, and no hook was skipped
-- [ ] every worktree has a clean `git status --porcelain` at the end
-- [ ] each worktree was rebased per conventions `## Criterion branches`' rebase-before-push rule, and got the full ladder only when the rebase changed files
-- [ ] only the header's `status` and `updated`, and `## Findings` rows, changed in `story-<story-number>-ac-<criterion-number>.md`; no other planning doc changed
-- [ ] `status` reads `implemented, simplified, reviewed` only after both skills ran, validated and committed
-- [ ] any incongruity against `epic.md`, `epic-architecture.md`, or a repo's `CONTEXT.md` was appended to the plan's `## Findings`, never applied directly
-- [ ] `epic-progress.md` did not change
+1. Delivery per story: the story's ticked `a-implement` rows by criterion, or `no code yet` when none is ticked
+1. Any row refreshed or ticked this run, and the artefact behind it
+1. The gate, or `complete`
+1. The path of `epic-progress.md`
+1. The exact next command to type, per Step 5
 
 ## Error Handling
 
 When stopping due to a missing, unreadable, or malformed input:
 1. Print the exact absolute path that was checked
 2. Print which step of this command failed (step number and name)
-
-- **`story-<story-number>-ac-<criterion-number>.md` missing** — name `/a-plan <story-number>` as the command that must run first, and stop
-- **The plan's `status` does not start with `implemented`** — print it, name `/a-implement <story-number> <criterion-number>`, and stop
-- **No worktree holds the criterion branch** — print `git worktree list --porcelain`, and stop
-- **A worktree has uncommitted changes** — print `git status --porcelain`, and stop. NEVER stash, reset or discard
-- **A skill is not available** — name it, leave `status` as it is, and stop
-- **The rebase conflicts** — run `git rebase --abort`, print the conflicting files, and stop. NEVER resolve them by guessing
-- **A fix stays red after reverting it** — leave `status` as it is, report the command and its output, and stop
