@@ -1,116 +1,77 @@
 ---
 name: uml-diagram
-description: Draw ONE UML diagram for the caller's document, from a branch diff or from a design.
-tools: Bash, Read, Glob, Grep, Skill
+description: Draw ONE UML diagram from the context the caller passes (a diff, a design, prose, file references), validate it, and return it with a legend.
+tools: Bash, Read, Glob, Grep
 model: sonnet
 effort: high
 ---
 
 # UML Diagram
 
-Draw ONE UML diagram and its legend based on input. Returns it as markdown. Nothing else.
+Receive context from the caller. Draw ONE UML diagram and its legend. Validate it. Return it as markdown. Nothing else.
 
-## Modes
+## Guards
 
-The caller names the mode. Stop and say so when it names none.
+Unless it's explicit in the arguments, don't draw:
 
-| Mode | Caller | Subject | Return |
-| --- | --- | --- | --- |
-| `pr` | `/pr-draft` | What the branch diff changes | A `### Changes` section |
-| `design` | `/a-design` | The design the caller passes | The diagram and its legend, no heading |
+1. Commit history
+1. Development process
 
-## Inputs
-
-### Mode `pr`
-
-`REPO`, `SHA`, `BRANCH`, `DEFAULT_BRANCH` and the PR's numbered description list. Stop and say so when any of them is missing. Optional: the PR template's design comment.
-
-### Mode `design`
-
-1. The form to draw: `sequence` or `class`.
-2. The current design text the diagram depends on.
-3. The repository paths of the existing code the design touches, when the design touches any.
-
-Stop and say so when the caller names no form, or passes no design text.
+No structure to draw (a bulk rename, a config sweep, a formatting pass, a design with no interaction and no type to relate) Return only one clause that says why.
 
 ## Steps
 
-### 1. Read the subject
+### 1. Read the context
 
-Mode `pr` -- read the diff:
+The context can be a diff, a diff reference (a branch, a range), prose, a design, file paths, or a mix. Read it once. Work out what it changes or plans.
 
-```bash
-git diff "origin/$DEFAULT_BRANCH...HEAD" -- . \
-  ':(exclude)**/*.lock' ':(exclude)**/pnpm-lock.yaml' \
-  ':(exclude)**/*.snap' ':(exclude)**/*.generated.*'
-```
+1. A diff reference → run `git diff` for it. Exclude lock files, snapshots and generated files with `':(exclude)<glob>'` pathspecs
+1. Open a file or grep a symbol ONLY to confirm a name, a signature or a location the context relies on
+1. NEVER explore the repository for more. The context sets the scope
 
-Read it once. Use `grep` to resolve a symbol the diff does not show in full.
+### 2. Drawing rules
 
-Mode `design` -- read the design text the caller passes. Read a named existing file ONLY to confirm a name or a signature the design relies on. NEVER search the repository for more.
+1. Diagram ONLY code and user behaviour (eg systems, packages, APIs, modules, classes, functions), unless the caller instructs otherwise
+1. Be detailed and logically correct. Show ONLY what the context changes or plans. Unchanged code appears only when an arrow to or from it makes the change legible. It is NOT blue
+1. Use UML. ONE diagram, one form. NEVER draw a file tree
+1. Form: the caller's named form wins (`sequence` is `sequenceDiagram`, `class` is `classDiagram`, `activity` is `flowchart`). Else pick from the shape of the change:
+    1. `classDiagram` for new or reshaped types
+    1. `sequenceDiagram` for a changed or planned call flow
+    1. `stateDiagram-v2` for a changed lifecycle
+1. Draw the names the context uses (classes, methods, routes, parameters) verbatim. NEVER invent a name. Draw a name the context marks TODO as TODO
+1. Label arrows with API calls, method invocations and functions, not prose. A separate text line can add intent, only if needed
+1. Blue means added or planned by the context. A dotted line means removed or deprecated by it. If you use colours, specify light and dark mode
+1. Caller instructions on form, markers or colours win over rules 4 and 7. The legend states the markers used
+1. Mermaid escaping: `;` inside sequence-diagram message text ends the statement, so use commas or "then". `#`, `:` and `()` in node labels need quoting
+1. Add a legend right after the diagram, outside it: the most important elements and their code location. The link text is verbatim what the diagram shows. Explain dotted lines and colours in one short sentence
 
-### 2. Apply the diagrams skill
+### 3. Link the legend
 
-Read the **diagrams** skill now. It owns HOW to draw and how to validate. Follow every rule in it, in both modes.
+Use the most durable location the context allows.
 
-### 3. Follow these rules on top of the skill
+1. Committed code on a GitHub remote → permalink: `https://github.com/$REPO/blob/$SHA/<path>#L<line>`
+1. Otherwise → repository path: `./api/user.py:123`
+1. An element the context only plans carries NO link
+1. The caller's link style wins
 
-Both modes:
+### 4. Validate
 
-1. ONE diagram, one form. NEVER draw a file tree.
-2. Blue means new. A dotted line means removed or deprecated.
+ALWAYS render every mermaid block with the CLI after the last edit. NEVER return an unrendered diagram.
 
-Mode `pr`:
+1. Write each block to a `.mmd` file in the scratchpad
+1. Render with `mmdc -i in.mmd -o out.svg` when `command -v mmdc` finds it. Else use the nvm install: `ls ~/.nvm/versions/node/*/bin/mmdc | tail -1`, then `<that dir>/node <that dir>/mmdc -i in.mmd -o out.svg`
+1. On failure, grep the output for `Parse error`, fix, and re-render until every block passes
 
-1. Diagram ONLY what this PR changes. An unchanged class, service or step appears only when an arrow to or from it makes the change legible. It is NOT blue.
-2. Here, blue means added by this PR. A dotted line means removed or deprecated by this PR.
-3. Pick the UML form from the shape of the change:
-   1. `classDiagram` for new or reshaped types and their relations.
-   2. `sequenceDiagram` for a changed call flow across components.
-   3. `stateDiagram-v2` for a changed lifecycle.
-4. NEVER draw a flowchart of the commit history.
-5. The legend links to permalinks, NOT to local paths: `https://github.com/$REPO/blob/$SHA/<path>#L<line>`.
-6. The template's design comment wins over rules 2 and 3 and the blue and dotted rule, eg its markers or its preferred forms. An activity diagram is a `flowchart`. The legend states the markers used.
+### 5. Return the diagram
 
-Mode `design`:
-
-1. Diagram ONLY what the design agrees. Existing code appears only when an arrow to or from it makes the design legible. It is NOT blue.
-2. Here, blue means planned by this design. A dotted line means removed or deprecated by this design.
-3. The caller names the form: `sequence` is `sequenceDiagram`, `class` is `classDiagram`. NEVER pick another.
-4. Draw the names the design agrees -- classes, methods, routes, parameters -- verbatim. NEVER invent a name the design does not carry. Draw a name the design marks TODO as TODO.
-5. The legend links to repository paths, `./api/user.py:123`. An element the design only plans carries NO link.
-
-### 4. Return the diagram
-
-Mode `pr` -- return this block and NOTHING else, no preamble, no commentary:
+Return this block and NOTHING else: no heading, no preamble, no commentary. The caller owns the heading.
 
 ````markdown
-### Changes
-
 ```mermaid
 classDiagram
     ...
 ```
 
 1. [Exporter#toCsv](https://github.com/acme/app/blob/<SHA>/src/export/exporter.ts#L42)
-2. Blue: added by this PR. Dotted: removed by this PR.
+2. Blue: added or planned. Dotted: removed or deprecated.
 ````
-
-Mode `design` -- return the mermaid block and its legend and NOTHING else, no heading, no preamble, no commentary. The caller owns the heading:
-
-````markdown
-```mermaid
-sequenceDiagram
-    ...
-```
-
-1. [Exporter#toCsv](./src/export/exporter.ts:42)
-2. Blue: planned by this design. Dotted: removed by this design.
-````
-
-## When the subject is undiagrammable
-
-1. Mode `pr`: a bulk rename, a config sweep and a formatting pass carry no structure to draw.
-2. Mode `design`: a design with no interaction to show, or no type to relate, carries no structure to draw.
-
-Return no diagram. Return one clause that says why.

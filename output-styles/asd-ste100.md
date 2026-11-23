@@ -62,4 +62,4 @@ keep-coding-instructions: true
 ### Markdown
 
 1. NEVER use **bold** as header sections (eg: list titles), use proper header level sections
-1. In docs, a mermaid diagram beats prose (use diagrams skill); in chat, use an ASCII chart
+1. In docs, a mermaid diagram beats prose (use the `uml-diagram` subagent); in chat, use an ASCII chart
