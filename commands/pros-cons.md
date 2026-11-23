@@ -25,8 +25,8 @@ The most recent of these in the conversation holds the options:
 1. A source lists alternatives to a current design → the current design is an option too
 1. Several decisions in the source → explain each, numbered `D1`, `D2`
 1. Unsure which message is the source → take the most recent
-1. Fewer than 2 options found → say so in one line, then stop. NEVER invent options
-1. ALWAYS recommend one option. Why: the user wants a default to accept or veto
+1. Fewer than 2 options found → say so in one line, then stop. Don't invent options
+1. Recommend one option. Why: the user wants a default to accept or veto
 
 ## Research
 
@@ -38,8 +38,8 @@ The most recent of these in the conversation holds the options:
 |---|---|---|---|
 | Memory | `~/.claude/projects/*/memory/` | the choice is a standing preference | the subject is new |
 | Codebase | `Grep`, `Glob`, `Explore` | the repo already solves something comparable | nothing comparable exists |
-| Git history | `git log -S`, `git log --grep`, `git blame` | the thing is in the tree, or once was | it was never in the tree |
-| Web | `WebSearch`, `WebFetch` | the answer is public and versioned. ALWAYS name the version checked | the answer is repo-internal |
+| Git history | `git log -S`, `git log --grep`, `git blame` | the thing is in the tree, or once was | it was absent from the tree |
+| Web | `WebSearch`, `WebFetch` | the answer is public and versioned. Name the version checked | the answer is repo-internal |
 
 1. Channels left after your own lookups → call `Agent` with `model: sonnet`. The prompt MUST carry the exact options, the channels to search, and what your channels returned
 1. Paste the real `SKILL.md` text of each skill that fits the domain into the prompt, per the global rules
@@ -51,7 +51,7 @@ The most recent of these in the conversation holds the options:
 
 ## Print
 
-Print in chat, never in `preview`. ALWAYS end with the line `Reply with your choices (eg "D1 A"), or say "ask".` and END the turn.
+Print in chat, not in `preview`. End with the line `Reply with your choices (eg "D1 A"), or say "ask".` and END the turn.
 
 ```md
 ---

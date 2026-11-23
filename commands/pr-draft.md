@@ -47,7 +47,7 @@ echo "$BRANCH" | grep -oiE '^[A-Z][A-Z0-9]+-[0-9]+([/_-]|$)' | grep -oiE '^[A-Z]
 
 ### 2. Push
 
-1. `git status --porcelain` is not empty → commit it, per the repo's commit convention. NEVER stash
+1. `git status --porcelain` is not empty → commit it, per the repo's commit convention. Don't stash
 2. Call the `Agent` tool ONCE, `model: "haiku"`, with this prompt:
 
 ```text
@@ -57,7 +57,7 @@ Report: its step 6 report, or the failed command and its error.
 ```
 
 3. Verify. `git rev-parse HEAD` MUST equal `git rev-parse "origin/$BRANCH"`. Else STOP, print the agent's failed command, and tell the user to run `/push`
-4. `HEAD` never moves after this step
+4. `HEAD` stays fixed after this step
 
 ### 3. Read the diff once
 
@@ -82,11 +82,11 @@ Sources: the branch name, `git log --oneline "origin/$BASE_BRANCH..HEAD"` and th
 3. Each item: one important change, for the user (feature) or the developer (refactor)
     1. Start with a verb of change: adds, removes, replaces, moves, renames, fixes
     1. A behaviour change states the before and the after
-    1. NEVER describe a state, or what stays the same. A reader MUST learn what this PR does
+    1. Don't describe a state, or what stays the same. A reader MUST learn what this PR does
     1. A sub-item explains WHY, only when needed
-4. Minor changes: NEVER in the title or the TLDR, unless they are the PR's main focus. They hide the important changes
+4. Minor changes: keep out of the title and the TLDR, unless they are the PR's main focus. They hide the important changes
     1. Examples: logging, error handling, validation, types, refactoring, naming
-5. NEVER repeat the title. NEVER name files or symbols
+5. Don't repeat the title. Don't name files or symbols
 6. The TLDR replaces the empty `-` stub under the description header. No stub → it goes after the description's comments and ticket line
 
 ### 5. APIs and Migrations
@@ -99,7 +99,7 @@ Subsections after the TLDR, in this order: `### APIs`, `### Migrations`. Every l
 4. Markers: `+` added, `~` contract changed (body, query, response, status, auth), `-` removed. Internals-only changes are NOT listed
 5. Public exports: a second fenced block, tagged with the source language, same markers. Only symbols reachable from a public entry point (`package.json` `exports`/`main`/`types`, `src/index.*`, `__init__.py`, `mod.rs`)
 6. Migrations: canonical DDL, one `;`-terminated statement per line, forward only. ORM schema edits become the equivalent DDL
-7. OMIT an empty block. OMIT an empty subsection. NEVER write `N/A`
+7. OMIT an empty block. OMIT an empty subsection. Don't write `N/A`
 
 ````markdown
 ## Description
@@ -130,10 +130,10 @@ Skip this step: draw no diagram. Why: a separate service adds the PR diagrams.
 Steps 4 to 6 write ONLY inside the description and design sections. Elsewhere, fill only what the diff or the branch name answers mechanically. An untouched prose item beats a guess.
 
 1. Obey the template's instruction comments
-2. NEVER delete a section, comment, legend or footer
-3. `ISSUE_KEY` set and the ticket slot empty → fill it. The slot is the first blank line after a comment that shows a ticket URL, else the empty `-` item under the tickets header. Write `[ISSUE_KEY](URL)`, with the URL of the template example and its key replaced, else the bare `ISSUE_KEY`. NEVER edit the comment itself
-4. NEVER touch other tickets, documentation links, screenshots or testing prose. These belong to the author
-5. Mark EVERY checklist item, spelt as the template legend shows (eg `[X]`). Relevant: the change needs it, eg a new env var needs `.env.template` and 1Password. Judge relevance from the diff, never from the change type (bug fix, feature)
+2. Don't delete a section, comment, legend or footer
+3. `ISSUE_KEY` set and the ticket slot empty → fill it. The slot is the first blank line after a comment that shows a ticket URL, else the empty `-` item under the tickets header. Write `[ISSUE_KEY](URL)`, with the URL of the template example and its key replaced, else the bare `ISSUE_KEY`. Don't edit the comment itself
+4. Don't touch other tickets, documentation links, screenshots or testing prose. These belong to the author
+5. Mark EVERY checklist item, spelt as the template legend shows (eg `[X]`). Relevant: the change needs it, eg a new env var needs `.env.template` and 1Password. Judge relevance from the diff, not from the change type (bug fix, feature)
 
 | Relevant | Done | Mark |
 |---|---|---|
@@ -141,7 +141,7 @@ Steps 4 to 6 write ONLY inside the description and design sections. Elsewhere, f
 | Yes | Yes, the diff shows it | `[x]` |
 | Yes | No | `[ ]`, plus the reason when the template legend asks for one |
 
-6. A relevant action outside this repo (Postman, 1Password, a Terraform PR): NEVER tick it. Leave `[ ]` with "author to confirm". The diff cannot show it done
+6. A relevant action outside this repo (Postman, 1Password, a Terraform PR): Don't tick it. Leave `[ ]` with "author to confirm". The diff cannot show it done
 7. Tests, as an item or a question: done when the diff changes test files. Not applicable when it touches no executable code. Else not done. A question keeps the template's own answer wording
 
 ### 8. Create or update
@@ -164,13 +164,13 @@ gh stack link "$(gh pr view "$BASE_BRANCH" --json number -q .number)" "$(gh pr v
 
 #### UPDATE mode
 
-MERGE into the existing body. NEVER overwrite it.
+MERGE into the existing body. Don't overwrite it.
 
 1. `gh pr view "$PR_URL" --json body -q .body > "$OLD_BODY_FILE"`
 2. Replace the description section, down to the next header of its level, with the new one. No description section → add the new one first. A new diagram replaces the old `### Changes` subsection
 3. Keep EVERY other section byte for byte. Step 7 fills only unresolved items
 4. `gh pr edit "$PR_URL" --body-file "$BODY_FILE"`
-5. NEVER pass `--title`, `--draft` or `--ready`
+5. Don't pass `--title`, `--draft` or `--ready`
 6. Pass `--base "$BASE_BRANCH"` ONLY when `--base` differs from the PR's `baseRefName`, or the PR's base has a merged PR
 
 ### 9. Report
@@ -185,6 +185,6 @@ Report only what needs the user's action, one short line each. Omit what went as
 
 ## Rules
 
-1. NEVER mark the PR ready for review
-2. NEVER do anything beyond the push and the draft PR
-3. A failed step: report the command and the first line of its error. Stop. NEVER retry. Last line: the PR URL if the PR exists, else `not-created`
+1. Don't mark the PR ready for review
+2. Don't do anything beyond the push and the draft PR
+3. A failed step: report the command and the first line of its error. Stop. Don't retry. Last line: the PR URL if the PR exists, else `not-created`

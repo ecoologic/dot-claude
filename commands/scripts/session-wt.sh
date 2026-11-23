@@ -4,7 +4,7 @@
 #   2. The current folder, when it is a linked worktree: sessions started in a worktree skip /wt
 #   3. The session transcript: the one linked worktree of the current repo that its tool calls name.
 #      Commands that follow wt.md's text via Read (eg /a-implement) can skip the store step
-# Refuses the main worktree and the default branch: /code-review --fix must never touch main.
+# Refuses the main worktree and the default branch: /code-review --fix must not touch main.
 # Usage: session-wt.sh <session-id>
 # Exit 1 with one line on stdout when there is no valid worktree.
 set -euo pipefail

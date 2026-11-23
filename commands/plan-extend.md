@@ -20,10 +20,10 @@ From here on, we will extend the existing plan in progress, going more in detail
 
 ## Ensure these sections are present
 
-1. Relevant UML with mermaid: sequence or class, or both. Use the `uml-diagram` subagent, one call per diagram
+1. Relevant code changes UML with mermaid: sequence or class, or both. Use the `uml-diagram` subagent
 1. Open weaknesses and risks: List with t-shirt size evaluation
-1. Verification: Automaci testing, but also end-to-end and step by step
-1. Decision record: chronological list
+1. Verification: also includes end-to-end and step by step
+1. Decision record: chronological list newer first
 
 ## Cleanup
 

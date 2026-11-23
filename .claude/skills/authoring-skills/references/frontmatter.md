@@ -10,7 +10,7 @@
 1. [HARD] No XML tags. No reserved words `anthropic` or `claude`
 1. [HARD] Equal to the parent folder name
 1. Prefer gerund form (`processing-pdfs`). Noun or verb-first is acceptable
-1. NEVER use vague names (`helper`, `utils`, `tools`, `data`)
+1. Don't use vague names (`helper`, `utils`, `tools`, `data`)
 1. Claude Code (CC): optional, defaults to the folder name. It sets `/name`
 
 ## `description`

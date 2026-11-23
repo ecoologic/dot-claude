@@ -86,9 +86,9 @@ git diff "$MERGE_BASE"
 
 1. Default to ONE commit.
 2. Split ONLY for genuinely separable concerns -- a migration beside a feature, a dependency bump beside a fix. Each commit MUST revert on its own.
-3. NEVER split for tidiness. NEVER spread one concern across two commits.
+3. Don't split for tidiness. Don't spread one concern across two commits.
 4. One commit carries one type under the step 2 rules. A group that needs two types is two groups.
-5. Write each message from the work itself, NEVER from the old commit subjects.
+5. Write each message from the work itself, not from the old commit subjects.
 
 ### 5. Rewrite
 
@@ -110,7 +110,7 @@ git add -- $GROUP_PATHS   # repeat these two lines, once per group
 git commit -m "$MESSAGE"
 ```
 
-1. NEVER pass `--no-verify`. The hooks run.
+1. Don't pass `--no-verify`. The hooks run.
 2. A hook that rewrites files: `git add -A`, then `git commit --amend --no-edit`.
 3. A hook that fails: STOP. Report the hook and its output. Leave the branch as it stands. Name the step 1 backup ref.
 4. The last group MUST leave the tree clean. `git status --porcelain` prints something means you missed paths -- add them to that last group BEFORE you commit it.
@@ -128,7 +128,7 @@ A hook that reformatted a file is the ONLY allowed difference. Anything else: ST
 git rebase "origin/$DEFAULT_BRANCH"
 ```
 
-On conflict, abort and STOP. NEVER resolve a conflict. The new commits survive the abort:
+On conflict, abort and STOP. Don't resolve a conflict. The new commits survive the abort:
 
 ```bash
 git rebase --abort
@@ -144,11 +144,11 @@ git rebase --abort
 
 ## Important Notes
 
-1. **NEVER** push. **NEVER** force-push.
-2. **NEVER** pass `--no-verify`.
-3. **NEVER** resolve a rebase conflict.
-4. **NEVER** drop a change. The step 5 tree check is the proof.
-5. **NEVER** touch the default branch.
+1. Don't push. Don't force-push.
+2. Don't pass `--no-verify`.
+3. Don't resolve a rebase conflict.
+4. Don't drop a change. The step 5 tree check is the proof.
+5. Don't touch the default branch.
 6. **DO NOT** do anything beyond rewriting the commits and rebasing.
 
 ## Error Handling

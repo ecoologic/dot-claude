@@ -8,12 +8,12 @@ disable-model-invocation: true
 
 ## Key rules
 
-1. NEVER spawn subagents. Why: 5 short versions cost less than one subagent start, and a subagent has no chat history
+1. Don't spawn subagents. Why: 5 short versions cost less than one subagent start, and a subagent has no chat history
 1. Word limits are hard maximums. Count the words of each version before you print it
 1. The versions of one limit MUST differ in angle or structure, not only in synonyms. Why: synonym swaps give the user no real choice
-1. Keep every fact and caveat of the source that fits the limit. NEVER add new facts
+1. Keep every fact and caveat of the source that fits the limit. Don't add new facts
 1. Write in the language of the source text
-1. Read-only. NEVER edit files or run tools. Why: the output is chat text only
+1. Read-only. Don't edit files or run tools. Why: the output is chat text only
 
 ## Parse `$ARGUMENTS`
 
@@ -25,7 +25,7 @@ disable-model-invocation: true
 
 ## Print
 
-ALWAYS use this exact template. One `##` section per limit, in ascending order:
+Use this exact template. One `##` section per limit, in ascending order:
 
 ```md
 ## <limit> words

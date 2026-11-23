@@ -55,6 +55,6 @@ Delegate to the official `skill-creator`. It owns the scripts, the viewer and th
     1. "The skill at `<skill-path>` is drafted. Skip Creating a skill. Start at Running and evaluating test cases"
     1. "After the loop, run Description Optimization with the current model id"
     1. "Skip Package and Present: its validator rejects Claude Code-only frontmatter"
-1. Its workspace goes to `<skill-name>-workspace/` next to the skill. NEVER put it inside `~/.claude/skills/`; the folder would load as content
+1. Its workspace goes to `<skill-name>-workspace/` next to the skill. Don't put it inside `~/.claude/skills/`; the folder would load as content
 1. Apply its `best_description` only after the 1,024-char and house-style checks in `frontmatter.md`
 1. Keep the house rules: any skill edit during the loop stays within 100 lines per `.md`

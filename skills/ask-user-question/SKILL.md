@@ -6,15 +6,15 @@ description: MUST use as soon as a decision or a list of proposals appears, befo
 # How to decide or ask
 
 1. Triage every decision first. Why: questions about low-level details bury the decisions that matter
-1. A trigger of this skill NEVER forces a question. To decide and log is a valid outcome. Why: a skill that always asks is pointless
+1. A trigger of this skill doesn't force a question. To decide and log is a valid outcome. Why: a skill that asks every time is pointless
 1. Need a full explanation? The user dismisses the dialog and runs `/pros-cons`. Why: the explanation costs tokens only when the user wants it
 1. The user answers `explain` (Other field) → invoke the `explain` skill. Why: it gives a plain-language explanation, then re-asks
 
 ## Triage
 
-1. Investigate BEFORE you classify. Run your own lookups: `Read`, `Grep`, memory, `git log`, tool schemas. NEVER spawn a subagent for this. Why: most "unknowns" sit in the code, docs or memory
+1. Investigate BEFORE you classify. Run your own lookups: `Read`, `Grep`, memory, `git log`, tool schemas. Don't spawn a subagent for this. Why: most "unknowns" sit in the code, docs or memory
 1. Live state (a feature flag, an API, a deploy, a CI run) → read it yourself with a read-only MCP, API or CLI call. Why: a read changes nothing, so it needs no permission
-1. NEVER offer "check for me", "investigate" or "verify" as an option. Run the check, then ask with the result. Why: the user wants answers, not a request to look
+1. Don't offer "check for me", "investigate" or "verify" as an option. Run the check, then ask with the result. Why: the user wants answers, not a request to look
 1. Classify each candidate with the table:
 
 | Kind | Signs | Action |
@@ -30,7 +30,7 @@ description: MUST use as soon as a decision or a list of proposals appears, befo
 1. Unsure and hard to reverse → important
 1. Size each important candidate by its impact on the final solution, not on effort: `XS`, `S`, `M`, `L`, `XL`. Under `M` → apply the best option as low-level. Why: a small impact does not earn the user's attention
     1. `XS`: no visible change in the final solution. `M`: changes one part of it. `XL`: changes all of it
-1. Hard-to-reverse, destructive or outward-facing → ALWAYS important, even with an obvious default. Why: only the user approves the final payload or action. A correction is not that approval: show the corrected payload and ask again. This rule beats the low-level row
+1. Hard-to-reverse, destructive or outward-facing → important, even with an obvious default. Why: only the user approves the final payload or action. A correction is not that approval: show the corrected payload and ask again. This rule beats the low-level row
 1. A calling command prescribes one Accept/Reject question per item → still triage. Ask only the important items
 
 ## Log
@@ -40,7 +40,7 @@ Print one table for discoverable, low-level and in-task fix decisions, before an
 | # | Decision | Why or source |
 |---|---|---|
 
-1. The user reverses a row by its number. NEVER ask for approval of a logged row
+1. The user reverses a row by its number. Don't ask for approval of a logged row
 
 ## Ask
 

@@ -10,5 +10,5 @@ model: haiku
 
 !`~/.claude/commands/scripts/cp.sh ${CLAUDE_SESSION_ID} $ARGUMENTS`
 
-1. ALWAYS print the line above verbatim, nothing else. The script already copied it; extra text hides it
-1. NEVER call a tool. The work is done before this turn starts
+1. Print the line above verbatim, nothing else. The script already copied it; extra text hides it
+1. Don't call a tool. The work is done before this turn starts

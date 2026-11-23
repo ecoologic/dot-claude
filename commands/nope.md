@@ -11,10 +11,10 @@ Audit the last response (the one before `/nope`, even if stopped mid-thinking) a
 
 ## Rules
 
-1. NEVER fabricate violations: flag only rules you can quote exactly
-1. NEVER skip Step 1: reviewing the response before the rules prevents confirmation bias
-1. NEVER read or fix application code: audit and amend only instruction and config files
-1. ALWAYS explain likely causes, especially conflicts, ambiguity and missing command steps
+1. Don't fabricate violations: flag only rules you can quote exactly
+1. Don't skip Step 1: reviewing the response before the rules prevents confirmation bias
+1. Don't read or fix application code: audit and amend only instruction and config files
+1. Explain likely causes, especially conflicts, ambiguity and missing command steps
 1. STOP after the report: take no corrective action
 
 ## Step 1: Capture the response
@@ -50,7 +50,7 @@ For each source: extract every directive, constraint, preference and rule. Compa
 
 When the evidence is not clear, write `unclear` plus the top 1–2 plausible causes.
 
-Severity: high = contradicts an explicit MUST/NEVER/ALWAYS; medium = ignores a SHOULD/preference or skips a required step; low = misses a style convention or soft guideline.
+Severity: high = contradicts an explicit MUST or a prohibition; medium = ignores a SHOULD/preference or skips a required step; low = misses a style convention or soft guideline.
 
 ## Step 4: Report
 

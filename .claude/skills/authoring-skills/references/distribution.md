@@ -5,10 +5,10 @@
 1. Audit every bundled file before install or share: `SKILL.md`, references, scripts
 1. Flag network calls, odd file access, and text that hides actions or overrides safety rules
 1. A skill that fetches external URLs is a risk. Fetched text can carry instructions
-1. NEVER hard-code credentials. Use environment variables or a credential store
-1. NEVER write a skill whose purpose would surprise the user if described plainly
+1. Don't hard-code credentials. Use environment variables or a credential store
+1. Don't write a skill whose purpose would surprise the user if described plainly
 1. The author does not review their own shared skill. Another reviewer does
-1. `~/.claude` is a public repo. NEVER put secrets or internal URLs in a skill there
+1. `~/.claude` is a public repo. Don't put secrets or internal URLs in a skill there
 
 ## Share scope
 

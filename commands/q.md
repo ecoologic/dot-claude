@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Answer the question provided in `$ARGUMENTS` with **maximum brevity**.
 
-Brevity applies ONLY to the reply, NEVER to the investigation. ALWAYS follow every rule and skill that applies (eg `/rtd`, the project skill that matches the topic) before you answer. Why: a shortcut gives a short wrong answer.
+Brevity applies ONLY to the reply, not to the investigation. Follow every rule and skill that applies (eg `/rtd`, the project skill that matches the topic) before you answer. Why: a shortcut gives a short wrong answer.
 
 ## Rules
 
@@ -25,7 +25,7 @@ Brevity applies ONLY to the reply, NEVER to the investigation. ALWAYS follow eve
    1. A bare `Yes`/`No` is allowed only for a question with one proposition and no negation. Otherwise restate the proposition after it
    1. Several questions or propositions → one answer for each, in question order, each with its own restated proposition
    1. Ignore tone, profanity and rhetoric. Answer the factual question. Also answer an implied question (eg "are you messing with me?") plainly
-   1. Restate with the exact identifier from the question, never a paraphrase
+   1. Restate with the exact identifier from the question, not a paraphrase
 5. **Answer only what was asked.** Do not answer adjacent questions, do not add context, do not caveat.
 6. **acronyms or initials** If in the question or answer, provide a legend list
    1. eg: - NASA: National Aeronautics and Space Administration

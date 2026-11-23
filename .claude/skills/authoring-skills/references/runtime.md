@@ -14,7 +14,7 @@
 
 ## Variables
 
-1. `${CLAUDE_SKILL_DIR}`: skill folder. ALWAYS use it for bundled scripts; cwd varies
+1. `${CLAUDE_SKILL_DIR}`: skill folder. Use it for bundled scripts; cwd varies
 1. `${CLAUDE_PROJECT_DIR}`, `${CLAUDE_SESSION_ID}`, `${CLAUDE_EFFORT}`
 1. Plugin skills also get `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}` (persists across updates)
 1. `${CLAUDE_SKILL_DIR}` also works inside `allowed-tools` Bash rules
@@ -27,7 +27,7 @@
 1. Timeout 2 minutes. stderr merges into stdout. Output over ~8 KB arrives as a file path plus preview
 1. A non-zero exit aborts the whole invocation. Append `|| true` when failure is expected (grep/find/diff exit 1 is allowed)
 1. Deny rules abort injection. Outside auto mode, unapproved commands abort too → pre-approve them in `allowed-tools`
-1. Synced claude.ai skills never run `!` commands locally
+1. Synced claude.ai skills do not run `!` commands locally
 
 ## Lifecycle
 

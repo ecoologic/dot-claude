@@ -18,18 +18,18 @@ Verify the accuracy of the previous response. Find the original sources. Print o
 | a reference to earlier context (eg "2 answers ago") | That earlier response or context |
 
 1. Argument unclear or no match → ask, per the `ask-user-question` skill, then stop
-1. NEVER check material outside the scope. NEVER add new claims
+1. Don't check material outside the scope. Don't add new claims
 
 ## Rules
 
-1. Read-only. NEVER edit, write, or run a command that changes state
+1. Read-only. Don't edit, write, or run a command that changes state
 1. Extract each factual claim of the scope: names, numbers, paths, behaviours, versions, dates
 1. Find a primary source for each claim: code, config, official docs, specification, vendor changelog
-1. MUST open each source in this run and read the cited lines. NEVER cite from memory. Why: a recalled citation can be invented
+1. MUST open each source in this run and read the cited lines. Don't cite from memory. Why: a recalled citation can be invented
 1. Prefer the project files over the web when the claim is about the project
 1. Web source → read the page for the version the response used. Put a versioned URL in the list when one exists. Why: docs change
-1. NEVER default to agreement. A claim you cannot source stays unconfirmed. Why: this command exists to catch errors
-1. NEVER list a source that contradicts a claim in the source list. Put the contradiction in the mistakes paragraph
+1. Don't default to agreement. A claim you cannot source stays unconfirmed. Why: this command exists to catch errors
+1. Don't list a source that contradicts a claim in the source list. Put the contradiction in the mistakes paragraph
 
 ## Report
 
@@ -47,7 +47,7 @@ Print only this, in this order. No title, no preamble, no follow-up offer.
 1. Source list: one numbered item per source, nothing else on the line. File sources carry `path:line`. Web sources carry the URL
 1. Mistakes paragraph: omit it when no claim is wrong, unconfirmed, or outdated
 1. Word caps are hard limits. Cut the least important text first
-1. Last paragraph is always present
+1. Last paragraph is present
 
 ## Confidence score
 

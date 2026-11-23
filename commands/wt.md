@@ -8,7 +8,7 @@ model: haiku
 
 Create a git worktree as a sibling of the main repository, in the folder `{project}--{branch-last-segment}`.
 
-Branch name: `<JIRA-KEY>/<slug>` or `<slug>`. NEVER add a type prefix (eg `docs/`, `fix/`, `feat/`). Why: `/pr-draft` reads the issue key from the start of the branch name.
+Branch name: `<JIRA-KEY>/<slug>` or `<slug>`. Don't add a type prefix (eg `docs/`, `fix/`, `feat/`). Why: `/pr-draft` reads the issue key from the start of the branch name.
 
 Examples, project folder `product`:
 
@@ -35,8 +35,8 @@ BRANCH="<branch-name>"
 WORKTREE_DIR="$(dirname "$MAIN_REPO_DIR")/$(basename "$MAIN_REPO_DIR")--${BRANCH##*/}"
 ```
 
-1. `WORKTREE_DIR` exists → NEVER overwrite it. `<branch-name>` was passed → store it per step 4's store item, report it and stop. `<branch-name>` was found → it is a guess: print both values, ask the user to confirm, and on a yes store it, report it and stop. Anything else → stop.
-1. The calling command got the user's yes for this worktree in this run, and passed `<branch-name>` → skip the next item. A found branch name ALWAYS needs the next item: it is a guess.
+1. `WORKTREE_DIR` exists → don't overwrite it. `<branch-name>` was passed → store it per step 4's store item, report it and stop. `<branch-name>` was found → it is a guess: print both values, ask the user to confirm, and on a yes store it, report it and stop. Anything else → stop.
+1. The calling command got the user's yes for this worktree in this run, and passed `<branch-name>` → skip the next item. A found branch name needs the next item: it is a guess.
 1. Print `WORKTREE_DIR` and `BRANCH`. Ask the user to confirm, and whether to run `scripts/setup-worktree.sh` when the worktree has it. Anything but a yes → stop.
 
 ### 2. Update main
@@ -63,7 +63,7 @@ fi
 ```
 
 1. Print `WORKTREE_DIR` and `BRANCH`.
-1. Print `/cd <WORKTREE_DIR>` for the user to type. `/cd` is a harness built-in. NEVER claim you ran it.
+1. Print `/cd <WORKTREE_DIR>` for the user to type. `/cd` is a harness built-in. Don't claim you ran it.
 1. `$WORKTREE_DIR/scripts/setup-worktree.sh` exists and the user said yes to it in step 1 → run it from `WORKTREE_DIR`.
 
 ## Find a missing branch name
@@ -83,9 +83,9 @@ Several sessions run at once, often in the same repository. The newest worktree,
 
     1. Memory: auto memory in context, and `MEMORY.md` under `~/.claude/projects/<MAIN_REPO_DIR with / and . as ->/memory/`. Memory spans sessions, so a hit is a weak candidate
 1. Drop this file's example names (`login`, `story-1-ac-2-email-format`) and plain words (eg `worktree`). The transcript holds this file's text too.
-1. Empty session ID → skip the session script and history. NEVER read another session's store file or transcript.
+1. Empty session ID → skip the session script and history. Don't read another session's store file or transcript.
 1. A `<project>--<suffix>` folder name holds only the last branch segment → map it with `git -C "$MAIN_REPO_DIR" branch --list "<suffix>" "*/<suffix>"`.
-1. NEVER rank or pick candidates by recency, file time or list order. Recency says nothing about which session owns a branch.
+1. Don't rank or pick candidates by recency, file time or list order. Recency says nothing about which session owns a branch.
 1. Pick by evidence:
     1. One candidate → use it as `<branch-name>`. Print its source.
     1. Two or more → list each with its source. Ask the user to pick one. Wait.
@@ -93,6 +93,6 @@ Several sessions run at once, often in the same repository. The newest worktree,
 
 ## Rules
 
-1. NEVER create symlinks, copy files, or clean anything up.
-1. NEVER run the setup script without the user's yes from step 1, or from the calling command.
-1. A command fails → report the command and its error. Stop. NEVER retry.
+1. Don't create symlinks, copy files, or clean anything up.
+1. Don't run the setup script without the user's yes from step 1, or from the calling command.
+1. A command fails → report the command and its error. Stop. Don't retry.

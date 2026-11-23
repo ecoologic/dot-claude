@@ -8,7 +8,7 @@ background: false
 
 # Push
 
-Push the current branch. ALWAYS follow the order: fetch, rebase, ensure all commits are signed, push.
+Push the current branch. Follow the order: fetch, rebase, ensure all commits are signed, push.
 
 ## Chat budget
 
@@ -66,11 +66,11 @@ Branch <BRANCH> rebases onto origin/main.
 
 1. Run `git status` and `git diff` to find each conflict
 2. Read both sides and the commit that introduced each one (`git log -p`)
-3. Keep the intent of BOTH sides. NEVER drop a change to make the conflict go away
+3. Keep the intent of BOTH sides. Don't drop a change to make the conflict go away
 4. Remove every conflict marker. Then `git add` each resolved file
 5. Run `GIT_EDITOR=true git rebase --continue`. Repeat from 1 until the rebase ends
 6. A conflict whose correct result is unclear: run `git rebase --abort` and stop
-7. NEVER push, commit outside the rebase, reset, stash, or pass `--no-verify`
+7. Don't push, commit outside the rebase, reset, stash, or pass `--no-verify`
 
 Report: each file resolved and how, or why you aborted.
 ```
@@ -110,10 +110,10 @@ Step 3 dispatched the agent → add one line before `everything committed`: the 
 
 ## Important Notes
 
-1. **NEVER** change the step order.
-2. **NEVER** push `main`.
-3. **NEVER** pass `--no-verify` or `--force`. Use `--force-with-lease` only.
-4. **NEVER** resolve a conflict yourself. The Opus agent does it.
+1. Don't change the step order.
+2. Don't push `main`.
+3. Don't pass `--no-verify` or `--force`. Use `--force-with-lease` only.
+4. Don't resolve a conflict yourself. The Opus agent does it.
 
 ## Error Handling
 

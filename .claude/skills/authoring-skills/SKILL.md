@@ -7,15 +7,15 @@ description: MUST use when creating, editing, splitting or reviewing a Claude Co
 
 ## House rules (apply to every file)
 
-1. ALWAYS keep each `.md` file at max 100 lines. Split into `references/` when longer. Short files load fast and stay readable
-1. Write each directive as a plain imperative plus a short why. The why lets Claude handle edge cases. Reserve ALWAYS/NEVER/MUST for safety rules, irreversible actions, and rules a test showed Claude skips
+1. Keep each `.md` file at max 100 lines. Split into `references/` when longer. Short files load fast and stay readable
+1. Write each directive as a plain imperative plus a short why. The why lets Claude handle edge cases. Reserve MUST for safety rules, irreversible actions, and rules a test showed Claude skips
 1. Put the key rules at the top of `SKILL.md`. Compaction keeps only the first 5,000 tokens of an invoked skill
-1. NEVER commit in `~/.claude`. The user manages its git
-1. ALWAYS ask every permission the file names or implies in ONE ask at the start, before the first write. Why: the run then needs no mid-run yes
+1. Don't commit in `~/.claude`. The user manages its git
+1. Ask every permission the file names or implies in ONE ask at the start, before the first write. Why: the run then needs no mid-run yes
     1. A permission = the user's yes for a side effect: create or remove a worktree, delete a branch, run a script
     1. The action still runs its own safety checks when it happens, and skips what fails them
     1. NOT a permission: review gates, decisions, and the final-payload approval of an external write. They stay where the content exists
-    1. NEVER bundle a change to a deployed environment (apply, redeploy, migration, its data): ask for it alone, when it happens. Why: project environment rules require a stand-alone consent
+    1. Don't bundle a change to a deployed environment (apply, redeploy, migration, its data): ask for it alone, when it happens. Why: project environment rules require a stand-alone consent
 
 ## Workflow
 
@@ -69,7 +69,7 @@ Read `references/eval-levels.md`. Pick None, Lean or Full. Say which and why.
 
 ### 6. Iterate
 
-1. Generalise from feedback. NEVER patch only the failing example; the skill must work for unseen prompts
+1. Generalise from feedback. Don't patch only the failing example; the skill must work for unseen prompts
 1. Remove lines that do not change behaviour. Read run transcripts, not only outputs
 1. Repeated helper code across runs → bundle it once in `scripts/`
 1. Stop when the user is happy, feedback is empty, or progress stalls
