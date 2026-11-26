@@ -37,6 +37,10 @@ The user did not understand the last message or question. Re-explain it in plain
 ## Think of it like
 <analogy: 25 words max>
 
+## Breakdown
+
+1. Only when for a sentence or a paragraph: break it down in smaller pieces and explain each
+
 ## What it means for you
 1. <Option A>: <plain words>
 ```

@@ -22,7 +22,8 @@ From here on, we will extend the existing plan in progress, going more in detail
 
 1. Relevant code changes UML with mermaid: sequence or class, or both. Use the `uml-diagram` subagent
 1. Open weaknesses and risks: List with t-shirt size evaluation
-1. Verification: also includes end-to-end and step by step
+1. Rules: collected during the plan (see `/r` command)
+1. Verification: also includes rules, end-to-end and step by step
 1. Decision record: chronological list newer first
 
 ## Cleanup
