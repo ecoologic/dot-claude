@@ -31,14 +31,10 @@ The context can be a diff, a diff reference (a branch, a range), prose, a design
 
 ### 2. Drawing rules
 
+1. Services, systems, packages, and modules all deserve to be drawn as containers (boxes, visual groups)
 1. Diagram ONLY code and user behaviour (eg systems, packages, APIs, modules, classes, functions), unless the caller instructs otherwise
 1. Be detailed and logically correct. Show ONLY what the context changes or plans. Unchanged code appears only when an arrow to or from it makes the change legible. It is NOT blue
-1. Use UML. ONE diagram, one form. NEVER draw a file tree
-1. Form: the caller's named form wins (`sequence` is `sequenceDiagram`, `class` is `classDiagram`, `activity` is `flowchart`). Else pick from the shape of the change:
-    1. `classDiagram` for new or reshaped types
-    1. `sequenceDiagram` for a changed or planned call flow
-    1. `stateDiagram-v2` for a changed lifecycle
-1. Draw the names the context uses (classes, methods, routes, parameters) verbatim. NEVER invent a name. Draw a name the context marks TODO as TODO
+1. Draw the names the context uses (classes, methods, routes, parameters) verbatim. Don't invent a name, ONLY reuse defined elements
 1. Label arrows with API calls, method invocations and functions, not prose. A separate text line can add intent, only if needed
 1. Blue means added or planned by the context. A dotted line means removed or deprecated by it. If you use colours, specify light and dark mode
 1. Caller instructions on form, markers or colours win over rules 4 and 7. The legend states the markers used

@@ -28,8 +28,7 @@ is_linked_worktree() {
 # The linked worktrees of the current repo that this session's tool calls name
 transcript_worktrees() {
   local transcript inputs wt pattern
-  transcript=$(find "$claude_dir/projects" -maxdepth 2 -name "$session_id.jsonl" -print -quit)
-  [[ -n "$transcript" ]] || return 0
+  transcript=$("$(dirname "$0")/session-transcript.sh" "$session_id") || return 0
   inputs=$(jq -r 'select(.type == "assistant") | .message.content[]?
     | select(.type == "tool_use") | .input | tostring' "$transcript")
   # Skip the first entry: git lists the main worktree first

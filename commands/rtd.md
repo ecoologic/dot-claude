@@ -5,7 +5,7 @@ allowed-tools: Bash(grep -n:*), Bash(~/.claude/commands/scripts/skill-frontmatte
 
 # Read The Docs
 
-1. Follow the active output style in both chat and docs: @~/.claude/output-styles/asd-ste100.md
+1. Follow the active output style in both chat and docs: @~/.claude/output-styles/tech-english.md
 1. Root `README.md` section headings are below; read a section only when the task needs it
     !`grep -n '^#' README.md || true`
 1. Global rules: @~/.claude/CLAUDE.md

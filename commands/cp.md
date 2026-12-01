@@ -1,6 +1,6 @@
 ---
-description: Copies one line for the current session to the macOS clipboard and prints it - plan (the plan file path), wt (this session's /wt worktree path), gh (its PR URL), br (its branch). User-only, run as /cp.
-argument-hint: <plan|wt|gh|br>
+description: Copies one line for the current session to the macOS clipboard and prints it - plan (the plan file path), wt (this session's /wt worktree path), gh (its PR URL), br (its branch), id (the command to resume this session). User-only, run as /cp.
+argument-hint: <plan|wt|gh|br|id>
 disable-model-invocation: true
 allowed-tools: Bash(~/.claude/commands/scripts/cp.sh *)
 model: haiku

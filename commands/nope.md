@@ -1,11 +1,15 @@
 ---
 description: Audit the previous response against all loaded rules and surface violations
 argument-hint: [hint about what went wrong]
-allowed-tools: Read, Glob, Grep
+allowed-tools: Read, Glob, Grep, Bash(~/.claude/commands/scripts/improve-flag.sh *)
 disable-model-invocation: true
 ---
 
 # Nope: rule violation audit
+
+!`~/.claude/commands/scripts/improve-flag.sh ${CLAUDE_SESSION_ID}`
+
+Ignore the line above in the audit: it only flags this session for review.
 
 Audit the last response (the one before `/nope`, even if stopped mid-thinking) against every instruction loaded in this conversation. `$ARGUMENTS`, when given, is the user's hint about what went wrong. Goal: find which rules were violated, why, and how to amend the instructions _briefly_ so the failure is less likely.
 

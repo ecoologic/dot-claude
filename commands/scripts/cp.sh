@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Copy one line for a Claude Code session to the clipboard and print it.
-# Usage: cp.sh <session-id> <plan|wt|gh|br>
+# Usage: cp.sh <session-id> <plan|wt|gh|br|id>
 set -euo pipefail
 
-session_id="${1:?usage: cp.sh <session-id> <plan|wt|gh|br>}"
+session_id="${1:?usage: cp.sh <session-id> <plan|wt|gh|br|id>}"
 mode="${2:-}"
 claude_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 scripts_dir="$(dirname "$0")"
@@ -22,8 +22,7 @@ tilde() {
 
 plan_line() {
   local transcript slug plan
-  transcript=$(find "$claude_dir/projects" -maxdepth 2 -name "$session_id.jsonl" -print -quit)
-  [[ -n "$transcript" ]] || fail "No transcript for session $session_id"
+  transcript=$("$scripts_dir/session-transcript.sh" "$session_id") || fail "$transcript"
   # Claude Code tags transcript entries with the plan slug once the session has a plan
   slug=$(jq -r 'select(.slug) | .slug' "$transcript" | tail -1)
   [[ -n "$slug" ]] || fail "No plan in this session"
@@ -52,8 +51,11 @@ case "$mode" in
     load_worktree
     line=$(git -C "$wt" branch --show-current)
     ;;
+  id)
+    line="claude --resume $session_id"
+    ;;
   *)
-    fail "Usage: /cp <plan|wt|gh|br>"
+    fail "Usage: /cp <plan|wt|gh|br|id>"
     ;;
 esac
 
