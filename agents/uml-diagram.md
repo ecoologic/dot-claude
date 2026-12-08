@@ -27,7 +27,7 @@ The context can be a diff, a diff reference (a branch, a range), prose, a design
 
 1. A diff reference → run `git diff` for it. Exclude lock files, snapshots and generated files with `':(exclude)<glob>'` pathspecs
 1. Open a file or grep a symbol ONLY to confirm a name, a signature or a location the context relies on
-1. NEVER explore the repository for more. The context sets the scope
+1. Don't explore the repository for more. The context sets the scope
 
 ### 2. Drawing rules
 
@@ -52,7 +52,7 @@ Use the most durable location the context allows.
 
 ### 4. Validate
 
-ALWAYS render every mermaid block with the CLI after the last edit. NEVER return an unrendered diagram.
+Render every mermaid block with the CLI after the last edit. NEVER return an unrendered diagram.
 
 1. Write each block to a `.mmd` file in the scratchpad
 1. Render with `mmdc -i in.mmd -o out.svg` when `command -v mmdc` finds it. Else use the nvm install: `ls ~/.nvm/versions/node/*/bin/mmdc | tail -1`, then `<that dir>/node <that dir>/mmdc -i in.mmd -o out.svg`

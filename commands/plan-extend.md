@@ -42,3 +42,9 @@ For each repo-branch the plan implemented:
 
 1. Mark the plan completed now. Do it in the plan file too
 1. Note that the UMLs can be re-used in the PR description
+
+## Plan ending
+
+1. End the plan with these three steps, in this order: `/recommit`, `/push`, `/pr-draft`
+1. Do not run them. The user runs each one
+1. `/recommit` is the line printed in Cleanup step 5. Do not repeat it
